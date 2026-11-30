@@ -624,7 +624,7 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
           <h2 class="nc-h">Simulator</h2>
           <div class="nc-set">
             <label for="nc-w-users">Total users</label><input id="nc-w-users" type="number" min="0" step="1">
-            <label for="nc-w-pro">Pro users (%)</label><input id="nc-w-pro" type="number" min="0" max="100" step="1">
+            <label for="nc-w-pro">Pro and Pro+ users (%)</label><input id="nc-w-pro" type="number" min="0" max="100" step="1">
             <label for="nc-w-nodes">Founder nodes</label><input id="nc-w-nodes" type="number" min="0" step="1">
             <label for="nc-w-sf">Average seed, Free (GB)</label><input id="nc-w-sf" type="number" min="0" step="5">
             <label for="nc-w-sp">Average seed, Pro (GB)</label><input id="nc-w-sp" type="number" min="0" step="5">
@@ -1821,7 +1821,12 @@ const NC = (() => {
     if (c.antigas) t += ` ${pl(c.antigas, 'machine')} ${c.antigas === 1 ? 'runs' : 'run'} an older build that doesn't report ${c.antigas === 1 ? 'its' : 'their'} seed: counted by the free space ${c.antigas === 1 ? 'it reports' : 'they report'} (${n1(c.antigo)} GB).`;
     return t + ' Demand is that capacity divided by each owner\'s plan ratio. R shows how many full copies of all P2P cloud data could fit, not the copies that really exist (the swarm keeps 3).';
   }
-  return { real, origem, historico, temReal, n1 };
+  // Migracao 108: pro_users ja traz os Pro+; pro_plus_users diz quantos deles sao Pro+.
+  function pagantes(a) {
+    const todos = +a.pro_users || 0, mais = +a.pro_plus_users || 0;
+    return `${(todos - mais).toLocaleString('en-US')} Pro, ${mais.toLocaleString('en-US')} Pro+`;
+  }
+  return { real, origem, historico, pagantes, temReal, n1 };
 })();
 // NC-PURE-END
 (() => {
@@ -1851,7 +1856,7 @@ const NC = (() => {
   function cartoes(alvo, U, Upro, q, sF, sP) {
     const c = calcula(U, Upro, q, sF, sP), pp = U ? Upro / U * 100 : 0;
     el(alvo).innerHTML =
-      kpi(U.toLocaleString('en-US'), `users · ${n1(pp)}% Pro (${Upro.toLocaleString('en-US')} Pro, ${c.Ufree.toLocaleString('en-US')} Free)`) +
+      kpi(U.toLocaleString('en-US'), `users · ${n1(pp)}% Pro or Pro+ (${Upro.toLocaleString('en-US')} Pro or Pro+, ${c.Ufree.toLocaleString('en-US')} Free)`) +
       kpi(n1(c.S) + ' GB', 'total seed capacity') +
       kpi(n1(c.D) + ' GB', 'P2P cloud demand (Free + Pro)') +
       kpi(n2(c.R) + '×', 'redundancy R · churn tolerance ' + n1(c.T) + '%') +
@@ -1865,9 +1870,9 @@ const NC = (() => {
     cartoes('nc-what', U, Math.round(U * P / 100), q, +el('nc-w-sf').value || 0, +el('nc-w-sp').value || 0);
   }
   function cartoesReais() {
-    const c = NC.real(real.a, cotas, el('nc-beta').checked), U = real.total_users, Upro = real.pro_users;
+    const c = NC.real(real.a, cotas, el('nc-beta').checked), U = real.total_users;
     el('nc-real').innerHTML =
-      kpi(c.maquinas.toLocaleString('en-US'), `machines online now (heartbeat in the last ${c.minutos} min) · ${c.reportam.toLocaleString('en-US')} report their seed · ${U.toLocaleString('en-US')} accounts (${Upro.toLocaleString('en-US')} Pro)`) +
+      kpi(c.maquinas.toLocaleString('en-US'), `machines online now (heartbeat in the last ${c.minutos} min) · ${c.reportam.toLocaleString('en-US')} report their seed · ${U.toLocaleString('en-US')} accounts (${NC.pagantes(real.a)})`) +
       kpi(n1(c.S) + ' GB', `seed capacity online now (${n1(c.reportado)} reported${c.antigas ? ' + ' + n1(c.antigo) + ' older builds' : ''})`) +
       kpi(n1(c.D) + ' GB', 'P2P cloud demand (Free + Pro)') +
       kpi(n2(c.R) + '×', 'redundancy R · churn tolerance ' + n1(c.T) + '%') +

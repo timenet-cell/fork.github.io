@@ -80,3 +80,10 @@ test('o caso real: o mesmo PC reinstalado (2 chaves) conta 107 GB online, os 214
   assert(!NC.origem(c).includes('214'));
   assert(src.includes('id="nc-hist"') && src.includes('machines online now'));
 });
+
+test('os pagantes separam Pro de Pro+ sem contar os Pro+ duas vezes (pro_users ja os traz)', () => {
+  assert.strictEqual(NC.pagantes({ pro_users: 5, pro_plus_users: 2 }), '3 Pro, 2 Pro+');
+  assert.strictEqual(NC.pagantes({ pro_users: 2, pro_plus_users: 2 }), '0 Pro, 2 Pro+');
+  assert.strictEqual(NC.pagantes({ pro_users: 0, pro_plus_users: 0 }), '0 Pro, 0 Pro+');
+  assert(src.includes('accounts (${NC.pagantes(real.a)})'), 'o cartao real usa a contagem');
+});
