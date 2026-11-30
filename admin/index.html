@@ -328,6 +328,9 @@ td.cid{font:12px var(--mono);overflow-wrap:anywhere;min-width:120px}
 .ac-plano button.on{background:var(--neg,#d0453a);color:#fff}
 .ac-plano button[data-p="free"].on{background:var(--grid);color:inherit}
 .ac-plano button:disabled{cursor:default}
+.ac-founder{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 12px;font-size:12px;color:var(--muted);vertical-align:middle;cursor:pointer}
+.ac-founder input{display:inline-block;width:auto;margin:0}
+td.ac-acoes{white-space:nowrap}
 /* ── QA tab (migracao 69): prefixo qa- ── */
 .qa-sev{display:inline-block;font-size:11px;font-weight:650;padding:2px 8px;border-radius:99px;background:var(--grid);text-transform:uppercase;letter-spacing:.03em}
 .qa-sev.critical,.qa-sev.high{background:var(--neg,#d0453a);color:#fff}
@@ -651,11 +654,11 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
       </div>
     </div>
     <div id="t-accounts" class="hidden">
-      <p class="sy-note">Fork accounts and their plan. Free: collaboration, fork and merge, saving versions. Pro (€2.99/month) adds Structure and Chain Preview, the version diff report, auto-render, Loudness, Palette Creator and the Rendering library. During the beta every account has every feature; the split starts at the alpha release. Changing a plan here takes effect in Fork Studio within a minute.</p>
+      <p class="sy-note">Fork accounts and their plan. Free: collaboration, fork and merge, saving versions. Pro (€2.99/month) adds Structure and Chain Preview, the version diff report, auto-render, Loudness, Palette Creator and the Rendering library. Pro+ (€4.99/month) includes everything in Pro. Founder is separate from the plan: an account on any plan can be a Founder, and only an administrator sets it. During the beta every account has every feature; the split starts at the alpha release. Changing a plan here takes effect in Fork Studio within a minute.</p>
       <div id="ac-err" class="msg" role="status" aria-live="polite"></div>
       <div class="box">
         <div class="tabhead"><h2 style="margin:0">Accounts <small id="ac-count"></small></h2></div>
-        <div class="scroll"><table><thead><tr><th>Email</th><th>Username</th><th>Created</th><th>Last sign-in</th><th>Plan</th></tr></thead><tbody id="ac-rows"></tbody></table></div>
+        <div class="scroll"><table><thead><tr><th>Email</th><th>Username</th><th>Created</th><th>Last sign-in</th><th>Plan and Founder</th></tr></thead><tbody id="ac-rows"></tbody></table></div>
       </div>
       <div class="box">
         <div class="tabhead"><h2 style="margin:0">Subscriptions <small id="sb-count"></small></h2></div>
@@ -1998,16 +2001,18 @@ const SD = (() => {
 sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') vista('v-login'); });
 entrar();
 
-// ── Accounts (migracao 66): as contas Fork e o plano; Free/Pro muda-se com admin_set_plan (migracao 35) ──
+// ── Accounts (migracoes 66 e 107): as contas Fork, o plano (admin_set_plan) e, a parte, o Founder (admin_set_founder) ──
 (() => {
   const el = id => document.getElementById(id);
   let lista = null;
   const data = v => v ? new Date(v).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
   const h = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const PLANOS = [['free', 'Free'], ['pro', 'Pro'], ['pro_plus', 'Pro+']];
   function desenha() {
-    el('ac-count').textContent = lista.length + ' · ' + lista.filter(a => a.plan === 'pro').length + ' Pro';
+    const n = p => lista.filter(a => a.plan === p).length;
+    el('ac-count').textContent = `${lista.length} · ${n('pro')} Pro · ${n('pro_plus')} Pro+ · ${lista.filter(a => a.founder).length} Founder`;
     el('ac-rows').innerHTML = lista.map((a, i) => `<tr><td>${h(a.email)}</td><td>${h(a.username || '—')}</td><td>${data(a.created_at)}</td><td>${data(a.last_sign_in_at)}</td>
-      <td><span class="ac-plano">${['free', 'pro'].map(p => `<button type="button" data-i="${i}" data-p="${p}" class="${a.plan === p ? 'on' : ''}">${p === 'pro' ? 'Pro' : 'Free'}</button>`).join('')}</span></td></tr>`).join('');
+      <td class="ac-acoes"><span class="ac-plano">${PLANOS.map(([p, nome]) => `<button type="button" data-i="${i}" data-p="${p}" class="${a.plan === p ? 'on' : ''}">${nome}</button>`).join('')}</span><label class="ac-founder"><input type="checkbox" role="switch" data-f="${i}"${a.founder ? ' checked' : ''}> Founder</label></td></tr>`).join('');
   }
   async function carrega() {
     el('ac-err').textContent = '';
@@ -2037,6 +2042,14 @@ entrar();
     const { error } = await sb.rpc('admin_set_plan', { p_user: a.id, p_plan: b.dataset.p });
     if (error) el('ac-err').textContent = 'Could not change the plan: ' + error.message; else a.plan = b.dataset.p;
     desenha();
+  });
+  el('ac-rows').addEventListener('change', async ev => {
+    const c = ev.target.closest('input[data-f]'); if (!c) return;
+    const a = lista[+c.dataset.f], quer = c.checked;
+    c.disabled = true; el('ac-err').textContent = '';
+    const { error } = await sb.rpc('admin_set_founder', { p_user: a.id, p_founder: quer });
+    if (error) el('ac-err').textContent = 'Could not change Founder: ' + error.message; else a.founder = quer;
+    if (lista) desenha();
   });
   el('tab-accounts').addEventListener('click', () => { if (lista === null) carrega(); });
   document.getElementById('refresh').addEventListener('click', () => { if (!el('t-accounts').classList.contains('hidden')) carrega(); else lista = null; });
