@@ -909,7 +909,10 @@ const psTxt = st => st.unit !== 'bool' && !PS_UNIT[st.unit];   // hex/texto (ex.
 const PS_KEY = ['hex', 'x25519', 'ed25519'];
 // Contacto de suporte (migracao 51): texto, nulo enquanto vazio.
 const PS_CONTACTO = ['url', 'email'];
-const psShow = (st, v) => psTxt(st) ? (v == null || v === '' ? 'Not set' : String(v)) : st.unit === 'bool' ? (v ? 'On' : 'Off') : (v / PS_UNIT[st.unit].f).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + PS_UNIT[st.unit].u;
+// Fase e build minima (migracao 109). A build edita-se em texto: um input number da '' ao lixo, e '' aqui quer dizer "Not set".
+const PS_FASES = { beta: 'Beta', alpha: 'Alpha' };
+const PS_NOTA_FASE = 'Alpha also needs the beta switch closed: otherwise Account settings still says Free during the beta.';
+const psShow = (st, v) => st.unit === 'phase' && PS_FASES[v] ? PS_FASES[v] : psTxt(st) ? (v == null || v === '' ? 'Not set' : String(v)) : st.unit === 'bool' ? (v ? 'On' : 'Off') : (v / PS_UNIT[st.unit].f).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + PS_UNIT[st.unit].u;
 // ── reserva da cadeia (migracao 47): o que entrou (gas + service fee, partes do saldo) contra o gasto real na cadeia ──────
 // Tudo vem de `chain_reserve()` (so administradores); a pagina so formata. Verde positiva, vermelho negativa, azul o excedente para promocoes.
 const eurMilli = m => (Number(m) / 1000).toLocaleString('en-US', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 3 });
@@ -949,8 +952,10 @@ async function definicoes() {
     return;
   }
   if (!data.length) { box.innerHTML = '<div class="empty">Waiting for the database update (supabase db push)</div>'; return; }
+  // Das chaves app.* so estas duas: os interruptores app.<app>.<x>.enabled nao se editam aqui
+  const app = data.filter(x => x.key === 'app.phase' || x.key === 'app.min_build').sort((a, b) => b.key.localeCompare(a.key));
   const grupos = [['store', 'Store'], ['network', 'Network'], ['backup', 'Backup']];
-  box.innerHTML = '<p class="ps-note">A change applies to new listings only. Licences already issued keep their terms.</p>' + grupos.map(([g, t]) => {
+  box.innerHTML = (app.length ? '<div class="box ps-grp"><h2>App</h2>' + app.map(linhaDef).join('') + '</div>' : '') + '<p class="ps-note">A change applies to new listings only. Licences already issued keep their terms.</p>' + grupos.map(([g, t]) => {
     const lst = data.filter(x => x.key.startsWith(g + '.'));
     if (!lst.length) return '';
     return `<div class="box ps-grp"><h2>${t}</h2>` + lst.map(linhaDef).join('') + '</div>';
@@ -960,12 +965,17 @@ async function definicoes() {
 }
 function linhaDef(st) {
   const id = 'ps-' + st.key.replace(/\W/g, '_'), U = PS_UNIT[st.unit];
-  const ed = psTxt(st)
+  const ed = st.unit === 'phase'
+    ? `<select class="sec" id="${id}" aria-label="${esc(st.label)}">${Object.entries(PS_FASES).map(([v, t]) => `<option value="${v}"${st.value === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`
+    : st.unit === 'build'
+    ? `<input type="text" id="${id}" aria-label="${esc(st.label)}" inputmode="numeric" placeholder="Not set" style="width:104px;text-align:right" value="${esc(String(st.value ?? ''))}">`
+    : psTxt(st)
     ? `<input type="text" id="${id}" aria-label="${esc(st.label)}" spellcheck="false" style="width:22em;font-family:var(--mono)" value="${esc(String(st.value ?? ''))}">`
     : st.unit === 'bool'
     ? `<input type="checkbox" id="${id}" aria-label="${esc(st.label)}"${st.value ? ' checked' : ''}>`
     : `<input type="number" id="${id}" aria-label="${esc(st.label)}" step="${U.step}" min="${st.min_value / U.f}" max="${st.max_value / U.f}" value="${st.value / U.f}"><span class="u">${U.u}</span>`;
   return `<div class="ps-row"><div><div class="nm">${esc(st.label)}</div><div class="ds">${esc(st.description)}</div>` +
+    (st.unit === 'phase' ? `<div class="ds">${PS_NOTA_FASE}</div>` : '') +
     `<div class="cur">Current: <span id="${id}-cur">${esc(psShow(st, st.value))}</span></div></div>` +
     `<div class="ps-ed">${ed}<button class="sec" id="${id}-save" type="button" disabled>Save</button></div>` +
     `<p class="ps-fb" id="${id}-fb" role="status" aria-live="polite"></p></div>`;
@@ -974,11 +984,13 @@ function ligaDef(st) {
   const id = 'ps-' + st.key.replace(/\W/g, '_'), inp = $(id), btn = $(id + '-save'), fb = $(id + '-fb'), U = PS_UNIT[st.unit];
   let atual = st.value;
   // url/email (migracao 51): vazio = nulo ("Not set"), como as chaves publicas
-  const lido = () => psTxt(st) ? (PS_KEY.includes(st.unit) ? inp.value.trim().toLowerCase()
+  const lido = () => st.unit === 'build' ? (inp.value.trim() ? Number(inp.value.trim()) : null) : psTxt(st) ? (PS_KEY.includes(st.unit) ? inp.value.trim().toLowerCase()
     : PS_CONTACTO.includes(st.unit) ? (inp.value.trim() || null) : inp.value.trim()) : st.unit === 'bool' ? inp.checked : Math.round(Number(inp.value) * U.f);
   const aviso = (t, mau) => { fb.textContent = t; fb.classList.toggle('bad', !!mau); };
   const confere = () => {
     if (st.unit === 'bool') return null;
+    if (st.unit === 'phase') return PS_FASES[inp.value] ? null : 'Choose Beta or Alpha.';
+    if (st.unit === 'build') return /^([1-9][0-9]{0,6})?$/.test(inp.value.trim()) ? null : 'Enter a whole number from 1 to 9999999, or leave it empty.';
     if (st.unit === 'url') return !inp.value.trim() || /^https:\/\/[^\s"<>]{3,250}$/.test(inp.value.trim()) ? null : 'Enter an https:// address.';
     if (st.unit === 'email') return !inp.value.trim() || /^[^@\s"<>]{1,64}@[^@\s"<>]+\.[^@\s"<>]{2,}$/.test(inp.value.trim()) ? null : 'Enter an email address.';
     if (psTxt(st)) return /^[0-9a-f]{64}$/i.test(inp.value.trim()) || !PS_KEY.includes(st.unit) ? null : 'Enter 64 hex characters.';
