@@ -223,10 +223,10 @@ td.cid{font:12px var(--mono);overflow-wrap:anywhere;min-width:120px}
 .ps-ed{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .ps-ed input[type=number]{width:104px;text-align:right}
 .ps-ed .u{font-size:13px;color:var(--muted);min-width:28px}
-.ps-ed input[type=checkbox]{width:40px;height:22px;appearance:none;-webkit-appearance:none;border-radius:99px;background:var(--grid);border:1px solid var(--line);position:relative;cursor:pointer;padding:0}
-.ps-ed input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .12s}
-.ps-ed input[type=checkbox]:checked{background:var(--red);border-color:var(--red)}
-.ps-ed input[type=checkbox]:checked::after{left:20px}
+.ps-ed input[type=checkbox],.ac-founder input{width:40px;height:22px;appearance:none;-webkit-appearance:none;border-radius:99px;background:var(--grid);border:1px solid var(--line);position:relative;cursor:pointer;padding:0}
+.ps-ed input[type=checkbox]::after,.ac-founder input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .12s}
+.ps-ed input[type=checkbox]:checked,.ac-founder input:checked{background:var(--red);border-color:var(--red)}
+.ps-ed input[type=checkbox]:checked::after,.ac-founder input:checked::after{left:20px}
 .ps-ed .sec[disabled]{opacity:.45;cursor:default}
 .ps-fb{grid-column:1 / -1;font-size:12px;margin:0;color:var(--muted)}
 .ps-fb.bad{color:var(--err)}
@@ -329,7 +329,8 @@ td.cid{font:12px var(--mono);overflow-wrap:anywhere;min-width:120px}
 .ac-plano button[data-p="free"].on{background:var(--grid);color:inherit}
 .ac-plano button:disabled{cursor:default}
 .ac-founder{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 12px;font-size:12px;color:var(--muted);vertical-align:middle;cursor:pointer}
-.ac-founder input{display:inline-block;width:auto;margin:0}
+.ac-founder input{display:inline-block;flex:none;margin:0}
+.ac-founder input:disabled{opacity:.45;cursor:default}
 td.ac-acoes{white-space:nowrap}
 /* ── QA tab (migracao 69): prefixo qa- ── */
 .qa-sev{display:inline-block;font-size:11px;font-weight:650;padding:2px 8px;border-radius:99px;background:var(--grid);text-transform:uppercase;letter-spacing:.03em}
