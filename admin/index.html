@@ -778,13 +778,6 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
         <div class="bc-sub" id="bc-hist"></div>
       </details>
     </aside>
-    <div class="box nv-conv" id="nv-conv" hidden>
-      <div class="nv-conv-top"><b>Native app conversion</b><span id="nv-conv-pct"></span></div>
-      <div class="nv-conv-bar"><i id="nv-conv-fill"></i></div>
-      <div class="nv-conv-split" id="nv-conv-split" hidden></div>
-      <div class="nv-conv-blk" id="nv-conv-blk" hidden></div>
-      <div class="nv-conv-sub"><span id="nv-conv-fase"></span><span id="nv-conv-upd"></span></div>
-    </div>
     </div>
     </div>
   </section>
@@ -1349,7 +1342,6 @@ async function estado() {
     const r = await fetch('status.json?v=' + Date.now(), { cache: 'no-store' });
     stData = await r.json();
     bcDesenha(stData.control, stData.control_history); bcHistorico(stData.control_history); bkDesenha(stData.backup);
-    nvConvDesenha(stData.native);
     $('st-upd').textContent = 'Updated ' + new Date(stData.updated).toLocaleString();
     stDesenha();
   } catch (e) { $('st-err').textContent = 'Could not load the status: ' + e.message; }
