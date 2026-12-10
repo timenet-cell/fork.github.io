@@ -1220,8 +1220,9 @@ function stDesenha() {
   const fases = StPhase.split(doFiltro);
   const nomes = { beta: 'Beta', beta2: 'Beta V2', alpha: 'Alpha', owner: 'Your disks and photos (not product)' };
   const secao = ph => {
-    const pr = StPhase.progress(fases[ph]);
-    const media = fases[ph].length ? Math.round(fases[ph].reduce((n, x) => n + Math.max(0, Math.min(100, x.p)), 0) / fases[ph].length) : 0;
+    const arq = StPhase.archived(stData.archived_done, ph, stApp);
+    const pr = StPhase.progress(fases[ph], arq);
+    const media = fases[ph].length + arq ? Math.round((fases[ph].reduce((n, x) => n + Math.max(0, Math.min(100, x.p)), 0) + arq * 100) / (fases[ph].length + arq)) : 0;
     const quem = stApp === 'All' ? 'all apps' : stApp;
     const corpo = grupos.map(a => {
       const t = fases[ph].filter(x => (x.app || 'Fork Studio') === a).sort(ord);

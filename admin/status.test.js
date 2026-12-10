@@ -28,11 +28,12 @@ test('beta percentage ignores alpha tasks completely', () => {
   assert.deepEqual(P.progress([]), { done: 0, total: 0, pct: 0 });
 });
 
-test('the four new beta tasks exist, in progress', () => {
-  for (const n of ['Projects always open complete (Relinked version)', 'Samples vs project-audio storage rule', 'Optimize for playback', 'Admin Site tabs']) {
-    const t = data.tasks.find(x => x.t === n);
-    assert.ok(t, n);
-    assert.equal(t.phase, 'beta');
-    assert.ok(t.p > 0 && t.p <= 100);
-  }
+test('done tasks removed from the list still count as done', () => {
+  const tasks = [{ t: 'a', p: 100, phase: 'beta' }, { t: 'b', p: 0, phase: 'beta' }];
+  const arch = { beta: { 'Fork Studio': 2, Platform: 1 } };
+  assert.equal(P.archived(arch, 'beta', 'All'), 3);
+  assert.equal(P.archived(arch, 'beta', 'Platform'), 1);
+  assert.equal(P.archived(arch, 'alpha', 'All'), 0);
+  assert.deepEqual(P.progress(tasks, 3), { done: 4, total: 5, pct: 80 });
+  for (const ph of Object.keys(data.archived_done || {})) assert.ok(P.PHASES.includes(ph), ph);
 });
