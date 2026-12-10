@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-04",
+  "updated": "2026-12-10",
   "brand": {
     "background": "#EEF3F8",
     "card": "#F8FAFC",
@@ -11,21 +11,27 @@
   "views": {
     "overview": {
       "title": "Fork ecosystem",
-      "subtitle": "Fork Studio, Fork Music, the cloud, the P2P network and the phone",
+      "subtitle": "Fork Studio, the cloud, the P2P network and the apps that come after the Studio alpha",
+      "legend": [
+        "built",
+        "building",
+        "planned",
+        "alpha",
+        "postponed"
+      ],
       "rows": [
         {
-          "id": "devices",
+          "id": "apps",
           "groups": [
             {
-              "id": "apps",
-              "title": "On the computer and the phone",
+              "id": "apps-g",
+              "title": "Apps",
               "nodes": [
                 "studio",
                 "music",
                 "labels",
                 "manager",
-                "events",
-                "phone"
+                "events"
               ]
             }
           ]
@@ -34,14 +40,13 @@
           "id": "cloud",
           "groups": [
             {
-              "id": "cloud-and-site",
+              "id": "cloud-g",
               "title": "Fork cloud, site and swarm",
               "nodes": [
                 "supabase",
                 "edge-functions",
                 "site",
                 "admin",
-                "connect",
                 "swarm"
               ]
             }
@@ -51,8 +56,8 @@
           "id": "network",
           "groups": [
             {
-              "id": "network-and-money",
-              "title": "Licences and money",
+              "id": "network-g",
+              "title": "Licences, money, releases and backup",
               "nodes": [
                 "signer",
                 "stripe",
@@ -67,88 +72,79 @@
     },
     "studio": {
       "title": "Fork Studio inside",
-      "subtitle": "Native shell, local server and modules, shared UI, Rust core, data and the flows out",
+      "subtitle": "The native app (Rust + GPUI): screens, network, Rust packages, local data and the cloud",
+      "legend": [
+        "built",
+        "building",
+        "planned",
+        "alpha",
+        "postponed"
+      ],
       "rows": [
         {
-          "id": "native",
+          "id": "app",
           "groups": [
             {
-              "id": "native-shell",
-              "title": "Native shell (Tauri)",
+              "id": "app-g",
+              "title": "Native app",
               "nodes": [
                 "studio-shell",
-                "studio-sidecar",
                 "studio-native",
                 "studio-updater",
-                "studio-windows"
+                "studio-windows",
+                "studio-mcp",
+                "studio-feedback"
               ]
             }
           ]
         },
         {
-          "id": "server",
+          "id": "library",
           "groups": [
             {
-              "id": "local-server",
-              "title": "Local server and data model",
+              "id": "library-g",
+              "title": "Library",
               "nodes": [
-                "studio-server",
                 "studio-library",
                 "studio-versions",
                 "studio-structure",
-                "studio-store",
-                "studio-music"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "screens",
-          "groups": [
-            {
-              "id": "studio-screens",
-              "title": "Studio screens",
-              "nodes": [
+                "studio-autorender",
                 "studio-samples",
-                "studio-dj",
+                "studio-backup"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "online",
+          "groups": [
+            {
+              "id": "online-g",
+              "title": "Online and settings",
+              "nodes": [
+                "studio-account",
                 "studio-network",
-                "studio-rooms",
-                "studio-live",
-                "studio-mobile"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "modules",
-          "groups": [
-            {
-              "id": "studio-modules",
-              "title": "Studio modules",
-              "nodes": [
-                "studio-settings",
-                "studio-feedback",
-                "studio-backup",
+                "studio-store",
+                "studio-music",
                 "studio-calendar",
-                "studio-assistant",
-                "f909-bridge"
+                "studio-settings"
               ]
             }
           ]
         },
         {
-          "id": "shared",
+          "id": "next",
           "groups": [
             {
-              "id": "shared-ui",
-              "title": "Shared UI and the local API",
+              "id": "next-g",
+              "title": "In progress and out of the beta",
               "nodes": [
-                "fork-ui-py",
-                "ui-kit",
-                "fork-barra",
-                "fork-ui-compra",
-                "studio-api",
-                "studio-ipc"
+                "studio-core-room",
+                "studio-presence",
+                "studio-push",
+                "studio-dj",
+                "studio-live",
+                "studio-rooms"
               ]
             }
           ]
@@ -157,15 +153,15 @@
           "id": "rust-content",
           "groups": [
             {
-              "id": "rust-core-content",
-              "title": "Rust core: authorship, audio and versions",
+              "id": "rust-content-g",
+              "title": "Rust packages: authorship, audio and credits",
               "nodes": [
                 "core-crypto",
                 "core-audio",
                 "core-daw",
-                "core-version",
-                "core-rbexport",
-                "fork-daw-cli"
+                "fork-daw-cli",
+                "core-ddex",
+                "core-ledger"
               ]
             }
           ]
@@ -174,15 +170,13 @@
           "id": "rust-delivery",
           "groups": [
             {
-              "id": "rust-core-delivery",
-              "title": "Rust core: network, cloud and platform",
+              "id": "rust-delivery-g",
+              "title": "Rust packages: network, cloud and delivery",
               "nodes": [
                 "core-p2p",
-                "core-rtc",
                 "core-cloud",
                 "core-chain",
-                "fan-delivery",
-                "desktop"
+                "fan-delivery"
               ]
             }
           ]
@@ -191,14 +185,13 @@
           "id": "outside",
           "groups": [
             {
-              "id": "outside",
-              "title": "Outside Fork Studio",
+              "id": "outside-g",
+              "title": "Outside the app",
               "nodes": [
                 "supabase",
                 "signer",
                 "swarm",
-                "phone",
-                "site"
+                "github"
               ]
             }
           ]
@@ -207,9 +200,10 @@
           "id": "data",
           "groups": [
             {
-              "id": "data",
+              "id": "data-g",
               "title": "Data and disks",
               "nodes": [
+                "library-db",
                 "catalog-db",
                 "block-store",
                 "keychain",
@@ -222,31 +216,37 @@
     },
     "music": {
       "title": "Fork Music inside",
-      "subtitle": "Native shell, local server and views, shared buying UI, Rust core, encrypted library and the store flows",
+      "subtitle": "Postponed until after the Studio alpha; the Rust packages and the cloud are already used by Fork Studio",
+      "legend": [
+        "built",
+        "building",
+        "planned",
+        "alpha",
+        "postponed"
+      ],
       "rows": [
         {
-          "id": "native",
+          "id": "music-native",
           "groups": [
             {
-              "id": "music-native",
-              "title": "Native shell (Tauri)",
+              "id": "music-native-g",
+              "title": "App shell",
               "nodes": [
                 "music-shell",
-                "music-sidecar",
                 "music-leases",
-                "music-heartbeat"
+                "music-heartbeat",
+                "music-bridge"
               ]
             }
           ]
         },
         {
-          "id": "local",
+          "id": "music-views",
           "groups": [
             {
-              "id": "music-server",
-              "title": "Local server and views",
+              "id": "music-views-g",
+              "title": "Views",
               "nodes": [
-                "music-server",
                 "music-store",
                 "music-library",
                 "music-passes",
@@ -260,7 +260,7 @@
           "id": "buyer",
           "groups": [
             {
-              "id": "buyer-flows",
+              "id": "buyer-g",
               "title": "Buying, playing and owning",
               "nodes": [
                 "music-release",
@@ -274,27 +274,23 @@
           ]
         },
         {
-          "id": "shared",
+          "id": "music-login-row",
           "groups": [
             {
-              "id": "music-shared",
-              "title": "Shared UI, login and the native bridge",
+              "id": "music-login-row-g",
+              "title": "Login",
               "nodes": [
-                "fork-ui-py",
-                "fork-ui-compra",
-                "fork-barra",
-                "music-login",
-                "music-bridge"
+                "music-login"
               ]
             }
           ]
         },
         {
-          "id": "rust",
+          "id": "music-rust",
           "groups": [
             {
-              "id": "music-rust",
-              "title": "Rust core: delivery, crypto, network and cloud",
+              "id": "music-rust-g",
+              "title": "Shared Rust packages",
               "nodes": [
                 "fan-delivery",
                 "core-p2p",
@@ -306,10 +302,10 @@
           ]
         },
         {
-          "id": "outside",
+          "id": "music-outside",
           "groups": [
             {
-              "id": "music-outside",
+              "id": "music-outside-g",
               "title": "Store and network",
               "nodes": [
                 "supabase",
@@ -322,10 +318,10 @@
           ]
         },
         {
-          "id": "data",
+          "id": "music-data",
           "groups": [
             {
-              "id": "music-data",
+              "id": "music-data-g",
               "title": "Keys, encrypted library and data",
               "nodes": [
                 "music-keychain",
@@ -353,7 +349,7 @@
           "id": "apps",
           "groups": [
             {
-              "id": "apps",
+              "id": "apps-g",
               "title": "Apps",
               "nodes": [
                 "studio",
@@ -365,10 +361,10 @@
           ]
         },
         {
-          "id": "artist",
+          "id": "svc-artist",
           "groups": [
             {
-              "id": "svc-artist",
+              "id": "svc-artist-g",
               "title": "Artist accounts and releases",
               "nodes": [
                 "svc-meta",
@@ -382,26 +378,26 @@
           ]
         },
         {
-          "id": "cloud",
+          "id": "svc-cloud",
           "groups": [
             {
-              "id": "svc-cloud",
+              "id": "svc-cloud-g",
               "title": "Cloud and site",
               "nodes": [
                 "svc-supabase",
                 "svc-packages",
                 "site",
-                "connect",
-                "edge-functions"
+                "edge-functions",
+                "backup"
               ]
             }
           ]
         },
         {
-          "id": "money",
+          "id": "svc-money",
           "groups": [
             {
-              "id": "svc-money",
+              "id": "svc-money-g",
               "title": "Mail, money and hosting",
               "nodes": [
                 "svc-resend",
@@ -415,10 +411,10 @@
           ]
         },
         {
-          "id": "signer",
+          "id": "platform",
           "groups": [
             {
-              "id": "platform",
+              "id": "platform-g",
               "title": "Signer and swarm",
               "nodes": [
                 "signer",
@@ -428,10 +424,10 @@
           ]
         },
         {
-          "id": "chain",
+          "id": "svc-chain",
           "groups": [
             {
-              "id": "svc-chain",
+              "id": "svc-chain-g",
               "title": "Chain and network",
               "nodes": [
                 "svc-solana-devnet",
@@ -451,8 +447,8 @@
       "label": "Fork Studio",
       "area": "Fork Studio",
       "status": "built",
-      "description": "Producer app: projects, samples, signed versions, store, network and phone access.",
-      "source": "apps/fork-studio",
+      "description": "Native producer app (Rust + GPUI) for macOS and Windows: library, signed versions, store and P2P network.",
+      "source": "apps/fork-native/src/main.rs:1775; release A597 (fork-native-releases), macOS universal + Windows x86_64, 2026-12-09",
       "views": [
         "overview",
         "services"
@@ -462,9 +458,9 @@
       "id": "music",
       "label": "Fork Music",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Fan app: store, library, passes, encrypted delivery and the shared player.",
-      "source": "apps/fork-music",
+      "status": "postponed",
+      "description": "After the Studio alpha. Separate fan app; the code is still the older web-based app and there is no release feed.",
+      "source": "apps/fork-music/server, apps/fork-music/src-tauri; repo fork-music-releases does not exist",
       "views": [
         "overview",
         "services"
@@ -474,9 +470,9 @@
       "id": "labels",
       "label": "Fork Labels",
       "area": "Other apps",
-      "status": "built",
-      "description": "Label management app: releases, submissions, contracts and payouts.",
-      "source": "apps/fork-labels",
+      "status": "postponed",
+      "description": "After the Studio alpha. Draft: the working label manager is not ported to it yet.",
+      "source": "apps/fork-labels; owner decision (draft); repo fork-labels-releases does not exist",
       "views": [
         "overview",
         "services"
@@ -486,9 +482,9 @@
       "id": "manager",
       "label": "Fork Manager",
       "area": "Other apps",
-      "status": "built",
-      "description": "Management app: gigs, invoices, press, riders, social and accounts.",
-      "source": "apps/fork-manager",
+      "status": "postponed",
+      "description": "After the Studio alpha. Draft management app: gigs, invoices, press, riders and social.",
+      "source": "apps/fork-manager; owner decision (draft); repo fork-manager-releases does not exist",
       "views": [
         "overview",
         "services"
@@ -498,23 +494,11 @@
       "id": "events",
       "label": "Fork Events",
       "area": "Other apps",
-      "status": "alpha",
-      "description": "Event manager app; only the shared shell and an empty page exist. Not in the beta.",
-      "source": "apps/fork-events",
+      "status": "planned",
+      "description": "Future app for event managers; no app yet.",
+      "source": "apps/fork-events/README.md:3",
       "views": [
         "overview"
-      ]
-    },
-    {
-      "id": "phone",
-      "label": "Phone browser",
-      "area": "Phone",
-      "status": "built",
-      "description": "Connect PWA and Studio /m: browse projects, palette, samples and send files over P2P.",
-      "source": "apps/fork-p2p-web, apps/fork-studio/server/apps/studio/mobile.py",
-      "views": [
-        "overview",
-        "studio"
       ]
     },
     {
@@ -523,7 +507,7 @@
       "area": "Cloud",
       "status": "built",
       "description": "Postgres, Auth, Storage and Realtime: accounts, projects, versions, store and swarm records.",
-      "source": "supabase/migrations, supabase/functions",
+      "source": "project bxxscrkhcqdxgdhiuuoa: migrations applied up to 20261209000110 (supabase migration list, 2026-12-10)",
       "views": [
         "overview",
         "studio",
@@ -535,8 +519,8 @@
       "label": "Edge Functions",
       "area": "Cloud",
       "status": "built",
-      "description": "Server-side functions: checkout, webhook, settle, certs, invites, verify and wallet.",
-      "source": "supabase/functions",
+      "description": "Server-side functions: sign-in, invites, certificates, checkout, ledger and the licence signer.",
+      "source": "supabase/functions: 35 functions, all ACTIVE in the project (supabase functions list, 2026-12-10)",
       "views": [
         "overview",
         "services"
@@ -547,11 +531,10 @@
       "label": "forkgate.io site",
       "area": "Site",
       "status": "built",
-      "description": "Landing, beta signup, protocol survey, verify and licence pages, admin and /download.",
-      "source": "index.html, protocol/, verify/, r/, admin/",
+      "description": "Landing, download, verify and licence pages, protocol, support and admin. The download page still reads the old release feed, which has no releases.",
+      "source": "fork.github.io: index.html, download/index.html:80 (fork-studio-releases), verify/, r/, protocol/",
       "views": [
         "overview",
-        "studio",
         "services"
       ]
     },
@@ -561,21 +544,9 @@
       "area": "Site",
       "status": "built",
       "description": "Admin dashboard: development status, architecture, traffic, reports, signer, QA and support.",
-      "source": "admin/index.html",
+      "source": "fork.github.io admin/index.html",
       "views": [
         "overview"
-      ]
-    },
-    {
-      "id": "connect",
-      "label": "/connect PWA",
-      "area": "Site",
-      "status": "built",
-      "description": "Installable phone web app: Studio tunnel, swarm reader and file upload.",
-      "source": "apps/fork-p2p-web, connect/",
-      "views": [
-        "overview",
-        "services"
       ]
     },
     {
@@ -583,8 +554,8 @@
       "label": "P2P swarm",
       "area": "Network",
       "status": "built",
-      "description": "Encrypted blocks on Fork computers and phones, three copies, direct transfers and release seeding; the phone downloads from up to 4 computers at once. Decentralised: Supabase is the tracker (database and admin); pieces travel device to device.",
-      "source": "packages/core-p2p/src/swarm, apps/fork-studio/src-tauri/src/enxame.rs",
+      "description": "Encrypted blocks shared between signed-in computers over libp2p, with copies, direct transfers and release seeding.",
+      "source": "apps/fork-native/src/online/enxame.rs:571, apps/fork-native/src/online/p2p.rs:148; packages/core-p2p/src/swarm; release A597 (fork-native-releases)",
       "views": [
         "overview",
         "studio",
@@ -594,11 +565,11 @@
     },
     {
       "id": "signer",
-      "label": "fork-signer",
+      "label": "Licence signer",
       "area": "Store",
       "status": "built",
-      "description": "Hot licence signer: Stripe queue, serials, Solana mint/transfer/freeze and key release; off by default.",
-      "source": "apps/fork-signer",
+      "description": "Runs as Edge Functions on a timer: mints, transfers and releases keys on devnet. The change from a 30 s timer to 8 runs a day is not applied in production yet.",
+      "source": "supabase/functions/signer_tick (ACTIVE); supabase/migrations/20261103000088_signer_dispatch.sql:72; 20261210000111 not in production",
       "views": [
         "overview",
         "studio",
@@ -611,8 +582,8 @@
       "label": "Stripe",
       "area": "Store",
       "status": "building",
-      "description": "Checkout, Tax and Connect Express payouts. Test mode: checkout switch on, first devnet sale paid and settled 4 Nov. Left: the owner activates the live account.",
-      "source": "supabase/functions/store_checkout, apps/fork-signer/src/stripe.rs",
+      "description": "Checkout and artist payouts through Edge Functions, in test mode; the live account is not set up.",
+      "source": "supabase/functions/{store_checkout,stripe_webhook,connect_onboard,pro_checkout} (ACTIVE); apps/fork-native/src/online/loja.rs:279",
       "views": [
         "overview",
         "music"
@@ -623,8 +594,8 @@
       "label": "Solana devnet",
       "area": "Store",
       "status": "built",
-      "description": "Bubblegum v2 licences in one MPL Core collection. Devnet: first licence minted and recorded end to end on 4 Nov. Mainnet only from alpha.",
-      "source": "packages/core-chain/src/solana",
+      "description": "Licence seals on the test network only. Mainnet needs a separate owner decision.",
+      "source": "supabase/functions/{signer_mint,signer_transfer,licence_verify} (ACTIVE); packages/core-chain/src/solana",
       "views": [
         "overview",
         "music"
@@ -632,44 +603,35 @@
     },
     {
       "id": "github",
-      "label": "GitHub release feeds",
+      "label": "GitHub release feed",
       "area": "Site",
-      "status": "alpha",
-      "description": "Signed updater feeds and installers for testers. Not in the beta (no Developer ID, decided 4 Nov).",
-      "source": "scripts/publish_release.sh, packages/desktop/src/atualizar.rs",
-      "views": [
-        "overview"
-      ]
-    },
-    {
-      "id": "backup",
-      "label": "fork-backup",
-      "area": "Cloud",
-      "status": "building",
-      "description": "Daily encrypted database dump spread over the swarm and a local folder; off by default.",
-      "source": "apps/fork-backup",
-      "views": [
-        "overview"
-      ]
-    },
-    {
-      "id": "studio-shell",
-      "label": "Fork Studio window",
-      "area": "Fork Studio",
       "status": "built",
-      "description": "Tauri v2 window, native title bar, single instance and Dev/Freeze builds.",
-      "source": "apps/fork-studio/src-tauri",
+      "description": "Installers and signed automatic updates of Fork Studio for macOS and Windows.",
+      "source": "release A597 (fork-native-releases): latest.json + signed packages; apps/fork-native/tools/publica.sh:18; apps/fork-native/src/atualizar.rs:2",
       "views": [
+        "overview",
         "studio"
       ]
     },
     {
-      "id": "studio-sidecar",
-      "label": "Sidecar supervisor",
+      "id": "backup",
+      "label": "Database backup",
+      "area": "Cloud",
+      "status": "building",
+      "description": "Daily encrypted database dump on GitHub Actions. The workflow is committed and has never run: its key and database secret are not set.",
+      "source": "repo fork-db-backups .github/workflows/backup.yml:5; 0 workflow runs (2026-12-10)",
+      "views": [
+        "overview",
+        "services"
+      ]
+    },
+    {
+      "id": "studio-shell",
+      "label": "Native app shell",
       "area": "Fork Studio",
       "status": "built",
-      "description": "Starts the bundled Flask server on a free 127.0.0.1 port and stops it with the app.",
-      "source": "apps/fork-studio/src-tauri/src/sidecar.rs, apps/fork-studio/sidecar",
+      "description": "Window, sidebar, top bar and player drawn on the GPU, single instance; no web view and no local server.",
+      "source": "apps/fork-native/src/main.rs:1775, apps/fork-native/src/instancia.rs; apps/fork-native/Cargo.toml; release A597 (fork-native-releases)",
       "views": [
         "studio"
       ]
@@ -679,8 +641,8 @@
       "label": "Menus and permissions",
       "area": "Fork Studio",
       "status": "built",
-      "description": "Tray, Save Version ball, global shortcut, Settings window, folder picker and permissions.",
-      "source": "apps/fork-studio/src-tauri/src/{icone,barra_mac,atalho,definicoes,seletor,permissoes}.rs",
+      "description": "Menu bar icon, Save Version ball, global shortcut, open at login and system permissions.",
+      "source": "apps/fork-native/src/{barra_menus,bola_pg,atalho_global,abrir_no_login,permissoes}.rs; release A597 (fork-native-releases)",
       "views": [
         "studio"
       ]
@@ -689,9 +651,9 @@
       "id": "studio-updater",
       "label": "Updater",
       "area": "Fork Studio",
-      "status": "building",
-      "description": "Automatic updates in the beta: signed updater (minisign), checks every hour, updates and restarts by itself. Built and signed; goes live with the first beta release on the GitHub release feed.",
-      "source": "apps/fork-studio/src-tauri/src/atualizar.rs, packages/desktop/src/atualizar.rs",
+      "status": "built",
+      "description": "Reads the signed update feed and installs the new build.",
+      "source": "apps/fork-native/src/atualizar.rs:2, atualizar_pg.rs; release A597 (fork-native-releases) latest.json",
       "views": [
         "studio"
       ]
@@ -700,152 +662,20 @@
       "id": "studio-windows",
       "label": "Windows build",
       "area": "Fork Studio",
-      "status": "building",
-      "description": "In the beta: port of the current app to Windows (installer + automatic updates), built on GitHub Actions; the Ableton auto-render (it drives Live through the Apple accessibility API) capped for now.",
-      "source": "apps/fork-studio/src-tauri, packages/desktop/src",
+      "status": "built",
+      "description": "The same app on Windows, with installer, firewall prompt and Ableton Live control.",
+      "source": "apps/fork-native/src/{plataforma,firewall}.rs, motor/live_win.rs; release A597 (fork-native-releases) Windows assets",
       "views": [
         "studio"
       ]
     },
     {
-      "id": "studio-server",
-      "label": "Studio server (Flask)",
+      "id": "studio-mcp",
+      "label": "Assistant control (MCP)",
       "area": "Fork Studio",
       "status": "built",
-      "description": "Local single-user server: SQLite, API v1, sessions and background jobs.",
-      "source": "apps/fork-studio/server/apps/studio/app.py",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-library",
-      "label": "Library and import",
-      "area": "Fork Studio",
-      "status": "built",
-      "description": "Projects, Palette Creator, Samples, Archives, whole packs, onboarding import and disk remap.",
-      "source": "apps/fork-studio/server/apps/studio/{app,sons,packs}.py, packages/core/volumes.py",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-versions",
-      "label": "Versions and signed catalog",
-      "area": "Fork Studio",
-      "status": "built",
-      "description": "Save Version, incremental block store, signed manifests and catalog.db.",
-      "source": "apps/fork-studio/src-tauri/src/{versao,guardar}.rs, packages/core-crypto, apps/fork-studio/server/apps/studio/versoes_delta.py",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-structure",
-      "label": "Structure and report",
-      "area": "Fork Studio",
-      "status": "built",
-      "description": "ALS tracks, clips and chains, loudness and an HTML/JSON/MIDI report.",
-      "source": "apps/fork-studio/server/apps/studio/{vista_set,exporta}.py, packages/core-daw",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-store",
-      "label": "Store (seller)",
-      "area": "Fork Studio",
-      "status": "built",
-      "description": "Releases, editions, licences, receipts, payouts and WIP passes; checkout is off.",
-      "source": "apps/fork-studio/server/apps/studio/loja.py, apps/fork-studio/src-tauri/src/loja.rs, packages/fork-ui-py/fork_ui/compra",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-music",
-      "label": "Music (buyer in Studio)",
-      "area": "Fork Studio",
-      "status": "built",
-      "description": "Browse, buy and play other artists' releases with the same Fork account.",
-      "source": "apps/fork-studio/server/apps/studio/musica.py, apps/fork-studio/src-tauri/src/compra.rs",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-samples",
-      "label": "Samples and Loops",
-      "area": "Fork Studio",
-      "status": "built",
-      "description": "Short-sound portraits, t-SNE map, Palette Creator and phone sample search.",
-      "source": "apps/fork-studio/server/apps/studio/sons.py, packages/core-audio/src/{analise,mapa}.rs, apps/fork-daw-cli",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-dj",
-      "label": "DJ / Simulation Booth",
-      "area": "Fork Studio",
-      "status": "alpha",
-      "description": "Four decks, EQ, loops and hot cues; built and gated, not in the beta.",
-      "source": "apps/fork-studio/src-tauri/src/dj.rs, apps/fork-studio/server/apps/studio/{djlib,djsub}.py",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-network",
-      "label": "Network",
-      "area": "Fork Studio",
-      "status": "built",
-      "description": "Sharing, invitations, presence, swarm status, Signals and network limits.",
-      "source": "apps/fork-studio/server/apps/studio/{online,nuvem,rede_limites}.py, static/rede.js",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-rooms",
-      "label": "Network rooms / Playzone",
-      "area": "Fork Studio",
-      "status": "alpha",
-      "description": "Rooms, private chat and the 8-bit Playzone; dev preview, no backend yet.",
-      "source": "apps/fork-studio/server/apps/studio/static/rede.js",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-live",
-      "label": "Live Companion",
-      "area": "Fork Studio",
-      "status": "alpha",
-      "description": "Remote view and control of an Ableton Live set; built and gated, not in the beta.",
-      "source": "apps/fork-studio/src-tauri/src/companion.rs, apps/fork-studio/src-tauri/live/ForkCompanion",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-mobile",
-      "label": "Studio on the phone (/m)",
-      "area": "Fork Studio",
-      "status": "built",
-      "description": "Remote Studio: projects, renders, palette and sample search over the P2P tunnel.",
-      "source": "apps/fork-studio/server/apps/studio/mobile.py, apps/fork-p2p-web",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "studio-settings",
-      "label": "Settings and identity",
-      "area": "Fork Studio",
-      "status": "built",
-      "description": "Preferences, artist key backup, shortcuts, appearance and network limits.",
-      "source": "apps/fork-studio/src-tauri/src/{definicoes,chave_backup}.rs, packages/fork-ui-py/fork_ui/prefs.py",
+      "description": "The app run as an MCP server: an assistant reads the library, proposes a plan and applies it only after approval.",
+      "source": "apps/fork-native/src/mcp/mod.rs:15; release A597 (fork-native-releases)",
       "views": [
         "studio"
       ]
@@ -855,8 +685,63 @@
       "label": "Feedback and error reports",
       "area": "Fork Studio",
       "status": "built",
-      "description": "Beta feedback card, queued sends, error reports and remote switches.",
-      "source": "apps/fork-studio/server/apps/studio/feedback.py, packages/fork-ui-py/fork_ui/ops.py",
+      "description": "Report a bug sheet and error reports.",
+      "source": "apps/fork-native/src/relatar_pg.rs:17, relatorios.rs; release A597 (fork-native-releases)",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-library",
+      "label": "Library and import",
+      "area": "Fork Studio",
+      "status": "built",
+      "description": "Scan, import, projects, renders, archives, trash and playlists.",
+      "source": "apps/fork-native/src/motor/scan.rs:34, importar.rs:9, renders_pg.rs:18; release A597 (fork-native-releases)",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-versions",
+      "label": "Versions and signed catalog",
+      "area": "Fork Studio",
+      "status": "built",
+      "description": "Save Version, incremental block store, signed manifests and local branches.",
+      "source": "apps/fork-native/src/motor/versao.rs:30, motor/ramos.rs; release A597 (fork-native-releases)",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-structure",
+      "label": "Structure and export",
+      "area": "Fork Studio",
+      "status": "built",
+      "description": "Tracks, clips and device chains of an Ableton set, with export.",
+      "source": "apps/fork-native/src/estrutura.rs:21, cadeias.rs, exportar.rs; release A597 (fork-native-releases)",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-autorender",
+      "label": "Auto-render",
+      "area": "Fork Studio",
+      "status": "built",
+      "description": "Render queue that drives Ableton Live, and listening copies of the renders.",
+      "source": "apps/fork-native/src/motor/autorender.rs:39, motor/stream.rs:21, render_pg.rs; release A597 (fork-native-releases)",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-samples",
+      "label": "Samples and Palette",
+      "area": "Fork Studio",
+      "status": "built",
+      "description": "Sample library, sound map and Palette Creator.",
+      "source": "apps/fork-native/src/samples_pg.rs:19, sons_pg.rs:21, mapa_gpu.rs; release A597 (fork-native-releases)",
       "views": [
         "studio"
       ]
@@ -866,8 +751,52 @@
       "label": "Library backup",
       "area": "Fork Studio",
       "status": "built",
-      "description": "Backup to iCloud Drive or a disk, verified before saying the library is safe.",
-      "source": "apps/fork-studio/server/apps/studio/backup.py",
+      "description": "Backup of the library to a chosen destination and a daily copy of the app database.",
+      "source": "apps/fork-native/src/backup_pg.rs:14, copia_diaria.rs:12; release A597 (fork-native-releases)",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-account",
+      "label": "Account and keys",
+      "area": "Fork Studio",
+      "status": "built",
+      "description": "Fork sign-in, device certificate and the artist key tied to the account.",
+      "source": "apps/fork-native/src/online/conta.rs:13, online/chave_conta.rs:25, online/aparelho.rs:250; release A597 (fork-native-releases)",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-network",
+      "label": "Network",
+      "area": "Network",
+      "status": "built",
+      "description": "Share projects, send, receive, members, limits and swarm status.",
+      "source": "apps/fork-native/src/rede_pg.rs:15, online/partilhar.rs:31, online/receber.rs:14; release A597 (fork-native-releases)",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-store",
+      "label": "Store (seller)",
+      "area": "Fork Studio",
+      "status": "built",
+      "description": "Put on sale, releases, holders, receipts and fan passes. Devnet, test only.",
+      "source": "apps/fork-native/src/loja_pg.rs:16, vender_pg.rs, online/vender.rs:21, passes_pg.rs; release A597 (fork-native-releases)",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-music",
+      "label": "Music (buyer in Studio)",
+      "area": "Fork Studio",
+      "status": "built",
+      "description": "Browse releases, play, download and open receipts with the same Fork account.",
+      "source": "apps/fork-native/src/musica_pg.rs:17, online/ouvir.rs:22, recibo_pg.rs; release A597 (fork-native-releases)",
       "views": [
         "studio"
       ]
@@ -878,98 +807,84 @@
       "area": "Fork Studio",
       "status": "built",
       "description": "Sessions and events linked to projects.",
-      "source": "apps/fork-studio/server/packages/core/calendario.py",
+      "source": "apps/fork-native/src/calendario_pg.rs:12, cal_acoes.rs; release A597 (fork-native-releases)",
       "views": [
         "studio"
       ]
     },
     {
-      "id": "studio-assistant",
-      "label": "Assistant",
+      "id": "studio-settings",
+      "label": "Settings",
       "area": "Fork Studio",
       "status": "built",
-      "description": "Optional Claude agent in dev builds; not shipped in the public build.",
-      "source": "apps/fork-studio/server/packages/core/agente.py",
+      "description": "Settings window: general, library and disks, network, security and appearance.",
+      "source": "apps/fork-native/src/definicoes.rs:17, tranca.rs, rede_limites.rs; release A597 (fork-native-releases)",
       "views": [
         "studio"
       ]
     },
     {
-      "id": "f909-bridge",
-      "label": "F909 index bridge",
+      "id": "studio-core-room",
+      "label": "Fork Core Room chat",
+      "area": "Network",
+      "status": "building",
+      "description": "One chat room in Network, pure P2P: nothing goes through the cloud and nothing is stored. Not in a release yet.",
+      "source": "decided 2026-12-10; brief _tasks/w-chat.md; no commit yet (branch claude/swarmcalm)",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-presence",
+      "label": "Presence: open, close, 6 h",
+      "area": "Network",
+      "status": "building",
+      "description": "Online at app open and wake, offline at quit and sleep, a checkpoint every 6 hours. The released app still uses a 15-minute online window.",
+      "source": "supabase/migrations/20261210000114_presence_6h.sql (branch claude/supacalm, not in production); packages/core-p2p/src/swarm/placement.rs:22",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-push",
+      "label": "Inbox and members push",
+      "area": "Network",
+      "status": "building",
+      "description": "Invitations and member changes arrive by Realtime push. The released app still polls the inbox every 45 s.",
+      "source": "supabase/migrations/20261210000115_realtime_push.sql (branch claude/supacalm, not in production); apps/fork-native/src/online/vivo.rs:337",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "studio-dj",
+      "label": "DJ",
       "area": "Fork Studio",
-      "status": "built",
-      "description": "Read-only bridge to the legacy F909 index in databases/f909.db.",
-      "source": "apps/fork-studio/src-tauri/src/f909.rs, apps/fork-studio/src/f909.ts",
+      "status": "alpha",
+      "description": "Out of the beta: a developer switch that only a Fork admin can turn on.",
+      "source": "apps/fork-native/src/definicoes.rs:33, dev_gate.rs",
       "views": [
         "studio"
       ]
     },
     {
-      "id": "fork-ui-py",
-      "label": "fork-ui-py",
-      "area": "Shared",
-      "status": "built",
-      "description": "Shared Python shell, legal, account, network limits and the player bar.",
-      "source": "packages/fork-ui-py",
-      "views": [
-        "studio",
-        "music"
-      ]
-    },
-    {
-      "id": "ui-kit",
-      "label": "ui-kit",
-      "area": "Shared",
-      "status": "built",
-      "description": "React tokens, AppShell, sidebar, dropdowns and tab group.",
-      "source": "packages/ui-kit",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "fork-barra",
-      "label": "Shared footer and player",
-      "area": "Shared",
-      "status": "built",
-      "description": "Footer and player bar: queue, scrub, now playing and the update button.",
-      "source": "packages/fork-ui-py/fork_ui/static/{fork-barra,player}.js",
-      "views": [
-        "studio",
-        "music"
-      ]
-    },
-    {
-      "id": "fork-ui-compra",
-      "label": "Shared buying UI",
-      "area": "Shared",
-      "status": "built",
-      "description": "Store, library, checkout, receipts, wallet and playback fragments.",
-      "source": "packages/fork-ui-py/fork_ui/compra",
-      "views": [
-        "studio",
-        "music"
-      ]
-    },
-    {
-      "id": "studio-api",
-      "label": "Studio API v1",
+      "id": "studio-live",
+      "label": "Live Companion",
       "area": "Fork Studio",
-      "status": "built",
-      "description": "Local HTTP contract between the page/.app and the Python server, with a service token.",
-      "source": "apps/fork-studio/server/packages/core/apiv1.py, apps/fork-studio/src-tauri/src/studio_api.rs",
+      "status": "alpha",
+      "description": "Out of the beta: greyed out in Network unless a Fork admin turns it on.",
+      "source": "apps/fork-native/src/definicoes.rs:35, rede_pg.rs:224",
       "views": [
         "studio"
       ]
     },
     {
-      "id": "studio-ipc",
-      "label": "Native IPC",
+      "id": "studio-rooms",
+      "label": "Network Evo",
       "area": "Fork Studio",
-      "status": "built",
-      "description": "Tauri commands for audio, store, cloud, sharing, phone and updates.",
-      "source": "apps/fork-studio/src-tauri/src/lib.rs",
+      "status": "alpha",
+      "description": "Out of the beta: a developer switch that only a Fork admin can turn on.",
+      "source": "apps/fork-native/src/definicoes.rs:34, dev_gate.rs",
       "views": [
         "studio"
       ]
@@ -979,8 +894,8 @@
       "label": "core-crypto",
       "area": "Rust core",
       "status": "built",
-      "description": "Authorship, catalog, keys, AES-256 at rest and artist key backup.",
-      "source": "packages/core-crypto",
+      "description": "Authorship, signed catalog, keys and encryption at rest.",
+      "source": "packages/core-crypto; apps/fork-native/Cargo.toml:47",
       "views": [
         "studio",
         "music"
@@ -991,8 +906,8 @@
       "label": "core-audio",
       "area": "Rust core",
       "status": "built",
-      "description": "Native audio engine, DSP, loudness and the DJ booth.",
-      "source": "packages/core-audio",
+      "description": "Native audio engine, loudness and sample analysis.",
+      "source": "packages/core-audio; apps/fork-native/Cargo.toml:24",
       "views": [
         "studio"
       ]
@@ -1002,30 +917,41 @@
       "label": "core-daw",
       "area": "Rust core",
       "status": "built",
-      "description": "Read-only ALS parser, chains, MIDI and analysis.",
-      "source": "packages/core-daw",
+      "description": "Read-only Ableton set parser.",
+      "source": "packages/core-daw; apps/fork-native/Cargo.lock:2370",
       "views": [
         "studio"
       ]
     },
     {
-      "id": "core-version",
-      "label": "core-version",
+      "id": "fork-daw-cli",
+      "label": "fork-daw-cli",
       "area": "Rust core",
       "status": "built",
-      "description": "Version diff for the project timeline.",
-      "source": "packages/core-version",
+      "description": "Set reader and sample analysis, linked into the app as a library.",
+      "source": "apps/fork-daw-cli; apps/fork-native/Cargo.toml:28",
       "views": [
         "studio"
       ]
     },
     {
-      "id": "core-rbexport",
-      "label": "core-rbexport",
+      "id": "core-ddex",
+      "label": "core-ddex",
       "area": "Rust core",
-      "status": "alpha",
-      "description": "Rekordbox USB export; basic export written, real CDJ check left.",
-      "source": "packages/core-rbexport",
+      "status": "built",
+      "description": "Credit roles and DDEX values and export.",
+      "source": "packages/core-ddex; apps/fork-native/Cargo.toml:59",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "id": "core-ledger",
+      "label": "core-ledger",
+      "area": "Rust core",
+      "status": "built",
+      "description": "Fork Ledger entries for publications and credits.",
+      "source": "packages/core-ledger; apps/fork-native/Cargo.toml:57",
       "views": [
         "studio"
       ]
@@ -1035,22 +961,11 @@
       "label": "core-p2p",
       "area": "Rust core",
       "status": "built",
-      "description": "Rolling leases, chunker, block store, encrypted swarm and release protocol; all tests pass.",
-      "source": "packages/core-p2p",
+      "description": "Chunker, block store, encrypted swarm, release protocol and leases.",
+      "source": "packages/core-p2p; apps/fork-native/Cargo.toml:46",
       "views": [
         "studio",
         "music"
-      ]
-    },
-    {
-      "id": "core-rtc",
-      "label": "core-rtc",
-      "area": "Rust core",
-      "status": "built",
-      "description": "WebRTC tunnel and tuned SCTP for the phone, with an ICE-lite host.",
-      "source": "packages/core-rtc, vendor/webrtc-sctp",
-      "views": [
-        "studio"
       ]
     },
     {
@@ -1058,8 +973,8 @@
       "label": "core-cloud",
       "area": "Rust core",
       "status": "built",
-      "description": "Supabase REST/RPC client, auth session and the buyer bridge.",
-      "source": "packages/core-cloud",
+      "description": "Supabase client: auth, functions, inbox and Realtime signalling.",
+      "source": "packages/core-cloud/src/client.rs:614; apps/fork-native/Cargo.toml:49",
       "views": [
         "studio",
         "music"
@@ -1070,8 +985,8 @@
       "label": "core-chain",
       "area": "Rust core",
       "status": "built",
-      "description": "Licence and edition terms plus Solana Bubblegum v2 transaction builders; proven on devnet 4 Nov.",
-      "source": "packages/core-chain",
+      "description": "Licence and edition terms and Solana transaction builders.",
+      "source": "packages/core-chain; apps/fork-native/Cargo.toml:51",
       "views": [
         "studio",
         "music"
@@ -1082,31 +997,20 @@
       "label": "fan-delivery",
       "area": "Rust core",
       "status": "built",
-      "description": "Buyer-side device key, leases, passes, native bridge and heartbeat.",
-      "source": "packages/fan-delivery",
+      "description": "Buyer side: device key, leases, encrypted library and delivery.",
+      "source": "packages/fan-delivery; apps/fork-native/Cargo.toml:53",
       "views": [
         "studio",
         "music"
       ]
     },
     {
-      "id": "desktop",
-      "label": "desktop",
-      "area": "Rust core",
+      "id": "library-db",
+      "label": "Library database",
+      "area": "Local data",
       "status": "built",
-      "description": "Shared window chrome, Settings window, updater and sidecar launcher.",
-      "source": "packages/desktop",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "id": "fork-daw-cli",
-      "label": "fork-daw-cli",
-      "area": "Rust core",
-      "status": "built",
-      "description": "CLI for sample analysis and the t-SNE map.",
-      "source": "apps/fork-daw-cli",
+      "description": "SQLite database of projects, files, renders and settings.",
+      "source": "apps/fork-native/src/db.rs:11, dados.rs:15 (Application Support/Fork Studio)",
       "views": [
         "studio"
       ]
@@ -1117,40 +1021,40 @@
       "area": "Local data",
       "status": "built",
       "description": "Append-only signed catalog of authorship records.",
-      "source": "Application Support/Fork Studio/catalog.db, packages/core-crypto/src/catalog.rs",
+      "source": "packages/core-crypto/src/catalog.rs",
       "views": [
         "studio"
       ]
     },
     {
       "id": "block-store",
-      "label": "Block store and releases",
+      "label": "Block store (share)",
       "area": "Local data",
       "status": "built",
-      "description": "Encrypted blocks, manifests, GC and sealed release keys.",
-      "source": "apps/fork-studio/src-tauri/src/{cifra,gc,partilha}.rs, Application Support/Fork Studio/{share,releases}",
+      "description": "Encrypted blocks and manifests per account, with clean-up.",
+      "source": "apps/fork-native/src/online/{cifra,gc,hospedar}.rs, pasta_seed.rs",
       "views": [
         "studio"
       ]
     },
     {
       "id": "keychain",
-      "label": "Keychain",
+      "label": "System key store",
       "area": "Local data",
       "status": "built",
-      "description": "Artist key and device keys in the system Keychain; they never leave the computer.",
-      "source": "packages/core-crypto/src/keys.rs, apps/fork-studio/src-tauri/src/keychain_tool.rs",
+      "description": "Session, artist key and device key in one item of the system key store.",
+      "source": "apps/fork-native/src/online/cofre.rs:20",
       "views": [
         "studio"
       ]
     },
     {
       "id": "data-local",
-      "label": "Local data and disks",
+      "label": "Accounts and disks",
       "area": "Local data",
       "status": "built",
-      "description": "Application Support, config, f909.db, project and sample disks with VolumeUUID remap.",
-      "source": "Application Support/Fork Studio, apps/fork-studio/server/packages/core/{volumes,estrutura_fs}.py",
+      "description": "One folder per account; the library and projects can live on other disks.",
+      "source": "apps/fork-native/src/pasta_conta.rs, biblioteca.rs",
       "views": [
         "studio"
       ]
@@ -1159,20 +1063,9 @@
       "id": "music-shell",
       "label": "Fork Music window",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Tauri window, single instance and updater; starts the bundled server and closes it on exit.",
+      "status": "postponed",
+      "description": "After the Studio alpha. Fork Music window.",
       "source": "apps/fork-music/src-tauri",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "id": "music-sidecar",
-      "label": "Bundled Music server",
-      "area": "Fork Music",
-      "status": "built",
-      "description": "Frozen Flask server inside the app; never reads the repository in a release build.",
-      "source": "apps/fork-music/release.sh, packages/desktop/servidor",
       "views": [
         "music"
       ]
@@ -1181,8 +1074,8 @@
       "id": "music-leases",
       "label": "Lease enforcement",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Checks leases on start and every 10 minutes; purges keys, blocks and leases on expiry or revocation.",
+      "status": "postponed",
+      "description": "After the Studio alpha. Checks leases on start and every 10 minutes; purges keys, blocks and leases on expiry or revocation.",
       "source": "packages/fan-delivery/src/delivery.rs, apps/fork-music/src-tauri/src/lib.rs",
       "views": [
         "music"
@@ -1192,8 +1085,8 @@
       "id": "music-heartbeat",
       "label": "Native heartbeat",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Every 5 minutes: keep-alive, seed announce, session refresh and device certificate.",
+      "status": "postponed",
+      "description": "After the Studio alpha. Every 5 minutes: keep-alive, seed announce, session refresh and device certificate.",
       "source": "packages/fan-delivery/src/batimento.rs",
       "views": [
         "music"
@@ -1203,20 +1096,9 @@
       "id": "music-bridge",
       "label": "Native bridge",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Local HTTP bridge with a random port and a secret per launch; keys, state and decrypted audio.",
+      "status": "postponed",
+      "description": "After the Studio alpha. Local HTTP bridge with a random port and a secret per launch; keys, state and decrypted audio.",
       "source": "packages/fan-delivery/src/bridge.rs, apps/fork-music/server/native.py",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "id": "music-server",
-      "label": "Music server (Flask)",
-      "area": "Fork Music",
-      "status": "built",
-      "description": "Local server on port 5021 with the session in memory and the refresh token in the Keychain.",
-      "source": "apps/fork-music/server/app.py, apps/fork-music/server/sessao.py",
       "views": [
         "music"
       ]
@@ -1225,9 +1107,9 @@
       "id": "music-store",
       "label": "Store",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Browse and search releases, open a release page and show the preview.",
-      "source": "packages/fork-ui-py/fork_ui/compra/store.py, apps/fork-music/server/templates/index.html",
+      "status": "postponed",
+      "description": "After the Studio alpha. Browse and search releases, open a release page and show the preview.",
+      "source": "apps/fork-music/server/app.py",
       "views": [
         "music"
       ]
@@ -1236,9 +1118,9 @@
       "id": "music-library",
       "label": "Library",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Owned licences, encrypted downloads, receipts and play buttons.",
-      "source": "packages/fork-ui-py/fork_ui/compra, apps/fork-music/server/templates/parts",
+      "status": "postponed",
+      "description": "After the Studio alpha. Owned licences, encrypted downloads, receipts and play buttons.",
+      "source": "apps/fork-music/server/templates/parts",
       "views": [
         "music"
       ]
@@ -1247,8 +1129,8 @@
       "id": "music-passes",
       "label": "Passes",
       "area": "Fork Music",
-      "status": "built",
-      "description": "WIP passes: verify the artist signature, create the lease and purge on a signed revocation.",
+      "status": "postponed",
+      "description": "After the Studio alpha. WIP passes: verify the artist signature, create the lease and purge on a signed revocation.",
       "source": "packages/fan-delivery/src/passes.rs, apps/fork-music/server/app.py",
       "views": [
         "music"
@@ -1258,9 +1140,9 @@
       "id": "music-network",
       "label": "Network settings",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Upload, download, storage and reach; chat is a placeholder until the backend exists.",
-      "source": "packages/fork-ui-py/fork_ui/rede_limites.py, apps/fork-music/server/static/rede.js",
+      "status": "postponed",
+      "description": "After the Studio alpha. Upload, download, storage and reach.",
+      "source": "apps/fork-music/server/static/rede.js",
       "views": [
         "music"
       ]
@@ -1269,8 +1151,8 @@
       "id": "music-settings",
       "label": "Settings",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Account, terms, appearance and network in the shared Settings window.",
+      "status": "postponed",
+      "description": "After the Studio alpha. Account, terms, appearance and network in the shared Settings window.",
       "source": "apps/fork-music/server/app.py, packages/fork-ui-py/fork_ui/prefs.py",
       "views": [
         "music"
@@ -1280,9 +1162,9 @@
       "id": "music-release",
       "label": "Release page",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Release details, edition terms, preview and the Buy or Coming soon action.",
-      "source": "packages/fork-ui-py/fork_ui/compra, apps/fork-music/server/static/music.js",
+      "status": "postponed",
+      "description": "After the Studio alpha. Release details, edition terms, preview and the Buy or Coming soon action.",
+      "source": "apps/fork-music/server/static/music.js",
       "views": [
         "music"
       ]
@@ -1291,8 +1173,8 @@
       "id": "music-checkout",
       "label": "Checkout",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Stripe Checkout through store_checkout. One Buy button, 14-day returns (listing, sending or master download ends them); devnet purchase delivered 4 Nov.",
+      "status": "postponed",
+      "description": "After the Studio alpha. Stripe Checkout through store_checkout.",
       "source": "supabase/functions/store_checkout, apps/fork-music/server/app.py",
       "views": [
         "music"
@@ -1302,9 +1184,9 @@
       "id": "music-player",
       "label": "Player",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Decrypted audio from memory through the shared player bar; the native engine is later.",
-      "source": "packages/fork-ui-py/fork_ui/static/compra/play.js, static/player.js",
+      "status": "postponed",
+      "description": "After the Studio alpha. Decrypted audio played from memory.",
+      "source": "apps/fork-music/server",
       "views": [
         "music"
       ]
@@ -1313,9 +1195,9 @@
       "id": "music-wallet",
       "label": "Wallet and resale",
       "area": "Fork Music",
-      "status": "building",
-      "description": "SIWS connect wallet, paid move back to Fork and resale only from custody.",
-      "source": "apps/fork-music/server/static/wallet.js, supabase/functions/{wallet_link,move_back_plan}",
+      "status": "postponed",
+      "description": "After the Studio alpha. SIWS connect wallet, paid move back to Fork and resale only from custody.",
+      "source": "supabase/functions/{wallet_link,move_back_plan}",
       "views": [
         "music"
       ]
@@ -1324,9 +1206,9 @@
       "id": "music-receipts",
       "label": "Receipts",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Printable proof of acquisition with a QR code to forkgate.io/verify.",
-      "source": "packages/fork-ui-py/fork_ui/compra/recibo.py, qr.py",
+      "status": "postponed",
+      "description": "After the Studio alpha. Printable proof of acquisition with a QR code to forkgate.io/verify.",
+      "source": "apps/fork-music/server",
       "views": [
         "music"
       ]
@@ -1335,8 +1217,8 @@
       "id": "music-session",
       "label": "Session restore",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Reopens without a login by restoring the refresh token from the Keychain.",
+      "status": "postponed",
+      "description": "After the Studio alpha. Reopens without a login by restoring the refresh token from the Keychain.",
       "source": "apps/fork-music/server/sessao.py",
       "views": [
         "music"
@@ -1346,9 +1228,9 @@
       "id": "music-login",
       "label": "Fork account login",
       "area": "Fork Music",
-      "status": "built",
-      "description": "Fork account login with the token only in memory and the refresh token in the Keychain.",
-      "source": "packages/fork-ui-py/fork_ui/conta.py, apps/fork-music/server/app.py",
+      "status": "postponed",
+      "description": "After the Studio alpha. Fork account login with the token only in memory and the refresh token in the Keychain.",
+      "source": "apps/fork-music/server/app.py, apps/fork-music/server/sessao.py",
       "views": [
         "music"
       ]
@@ -1357,8 +1239,8 @@
       "id": "music-keychain",
       "label": "ForkMusicKeys",
       "area": "Local data",
-      "status": "built",
-      "description": "Device seed and refresh tokens in one Keychain item.",
+      "status": "postponed",
+      "description": "After the Studio alpha. Device seed and refresh tokens in one Keychain item.",
       "source": "packages/fan-delivery/src/keychain.rs",
       "views": [
         "music"
@@ -1368,8 +1250,8 @@
       "id": "music-encrypted-lib",
       "label": "Encrypted library",
       "area": "Local data",
-      "status": "built",
-      "description": "FKR1 keys, FKB2 blocks, leases and terms; audio is decrypted only in memory.",
+      "status": "postponed",
+      "description": "After the Studio alpha. FKR1 keys, FKB2 blocks, leases and terms; audio is decrypted only in memory.",
       "source": "packages/fan-delivery/src/delivery.rs, Application Support/Fork Music",
       "views": [
         "music"
@@ -1379,8 +1261,8 @@
       "id": "music-data",
       "label": "Music data folder",
       "area": "Local data",
-      "status": "built",
-      "description": "account.json, network.json, licences and the terms served to other fans.",
+      "status": "postponed",
+      "description": "After the Studio alpha. account.json, network.json, licences and the terms served to other fans.",
       "source": "Application Support/Fork Music",
       "views": [
         "music"
@@ -1390,11 +1272,147 @@
       "id": "music-downloads",
       "label": "P2P downloads",
       "area": "Local data",
-      "status": "built",
-      "description": "Incoming release blocks from the artist, hosts and other fans, checked by cid.",
+      "status": "postponed",
+      "description": "After the Studio alpha. Incoming release blocks from the artist, hosts and other fans, checked by cid.",
       "source": "packages/fan-delivery/src/net.rs, packages/core-p2p/src/swarm/release.rs",
       "views": [
         "music"
+      ]
+    },
+    {
+      "id": "svc-meta",
+      "label": "Meta Graph API",
+      "area": "External services",
+      "kind": "service",
+      "status": "postponed",
+      "purpose": "Posts videos and photos to Instagram and Facebook for the artist.",
+      "cost": "Free (Meta developer app)",
+      "paid": false,
+      "account": "unknown (Meta developer app and the artist's own Instagram/Facebook pages)",
+      "secrets": [
+        "access tokens kept locally by Fork Manager; names not in the repo"
+      ],
+      "used_by": [
+        "Fork Manager"
+      ],
+      "limits": "Only for Fork Manager, after the Studio alpha. Needs a public media URL, so it depends on the tunnel chain; Meta app review limits who can use it",
+      "source": "apps/fork-manager/server/modulos_privados.py, apps/fork-manager/src-tauri/src/social_publisher.rs",
+      "views": [
+        "services"
+      ]
+    },
+    {
+      "id": "svc-soundcloud",
+      "label": "SoundCloud API",
+      "area": "External services",
+      "kind": "service",
+      "status": "postponed",
+      "purpose": "Uploads and reads releases on the label's SoundCloud account.",
+      "cost": "Free API (needs the account's own plan for uploads)",
+      "paid": false,
+      "account": "unknown (label account and API app)",
+      "secrets": [
+        "SoundCloud client id and secret, kept locally by Fork Labels"
+      ],
+      "used_by": [
+        "Fork Labels"
+      ],
+      "limits": "Only for Fork Labels, after the Studio alpha. API access by approval; per-app request limits",
+      "source": "apps/fork-labels/server/sc_api.py",
+      "views": [
+        "services"
+      ]
+    },
+    {
+      "id": "svc-google",
+      "label": "Google (Gmail, YouTube)",
+      "area": "External services",
+      "kind": "service",
+      "status": "postponed",
+      "purpose": "Sends label emails and publishes to YouTube with the artist's own Google account.",
+      "cost": "Free (Google Cloud project)",
+      "paid": false,
+      "account": "unknown (Google Cloud project and the artist's own account)",
+      "secrets": [
+        "GOOGLE_TOKEN (local token file)",
+        "SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM"
+      ],
+      "used_by": [
+        "Fork Labels",
+        "Fork Manager"
+      ],
+      "limits": "Only for Fork Labels and Fork Manager, after the Studio alpha. Gmail daily sending cap; YouTube Data API daily quota; OAuth consent screen in testing mode expires tokens after 7 days",
+      "source": "apps/fork-labels/server/mailer.py, apps/fork-manager/server/publicar.py",
+      "views": [
+        "services"
+      ]
+    },
+    {
+      "id": "svc-tunnels",
+      "label": "Tunnel providers",
+      "area": "External services",
+      "kind": "service",
+      "status": "postponed",
+      "purpose": "Give Fork Manager a temporary public address so Instagram can fetch a video.",
+      "cost": "Free (Tailscale Funnel, Cloudflare quick tunnel, Pinggy, Serveo)",
+      "paid": false,
+      "account": "unknown (Tailscale account)",
+      "secrets": [
+        "none in the repo (Tailscale login)"
+      ],
+      "used_by": [
+        "Fork Manager"
+      ],
+      "limits": "Only for Fork Manager, after the Studio alpha. Fallback chain, in order: Tailscale Funnel, Cloudflare, Pinggy, Serveo; the last two were unreliable in tests",
+      "source": "apps/fork-manager/server/CHANGELOG.md",
+      "views": [
+        "services"
+      ]
+    },
+    {
+      "id": "svc-github-releases",
+      "label": "GitHub release feeds",
+      "area": "External services",
+      "kind": "service",
+      "status": "live",
+      "purpose": "Delivers Fork Studio installers and signed automatic updates to testers.",
+      "cost": "Free (public repositories)",
+      "paid": false,
+      "account": "GitHub account timenet-cell",
+      "secrets": [
+        "updater signing key (Keychain)",
+        "GitHub login used by gh"
+      ],
+      "used_by": [
+        "Fork Studio"
+      ],
+      "limits": "Release asset size limit 2 GB per file; the feeds for Fork Music, Labels and Manager do not exist yet",
+      "source": "repo fork-native-releases, A597 (2026-12-09); apps/fork-native/tools/publica.sh",
+      "views": [
+        "services"
+      ]
+    },
+    {
+      "id": "svc-apple",
+      "label": "Apple Developer Program",
+      "area": "External services",
+      "kind": "service",
+      "status": "postponed",
+      "purpose": "Lets the apps open on other computers without the security warning (signing and notarisation).",
+      "cost": "Not zero-cost: 99 EUR/year, postponed to after the beta",
+      "paid": true,
+      "account": "unknown (no enrolment)",
+      "secrets": [
+        "FORK_SIGN_IDENTITY (Keychain identity)",
+        "FORK_NOTARY_PROFILE (notarytool profile in Keychain)"
+      ],
+      "used_by": [
+        "Fork Studio"
+      ],
+      "limits": "Until then testers allow the app once by hand; builds use a self-made signing certificate",
+      "source": "scripts/sign_notarize.sh, scripts/fork-entitlements.plist",
+      "views": [
+        "services"
       ]
     },
     {
@@ -1403,7 +1421,7 @@
       "area": "External services",
       "kind": "service",
       "status": "live",
-      "purpose": "The cloud heart: accounts, database, Edge Functions, secret vault and timers; the licence validator and the Store signer run here.",
+      "purpose": "The cloud heart: accounts, database, Edge Functions, secret vault and timers; the licence signer runs here.",
       "cost": "Free plan (0 EUR); upgrade to Pro (25 USD/month) only if limits bite",
       "paid": false,
       "account": "Supabase org timenet-cell's Org (Free), project bxxscrkhcqdxgdhiuuoa, region eu-west-1",
@@ -1417,15 +1435,35 @@
       ],
       "used_by": [
         "Fork Studio",
-        "Fork Music",
         "site",
         "Fork Admin",
-        "/connect",
         "all Edge Functions",
         "signer"
       ],
-      "limits": "Project pauses after 7 days without activity (the 30 s signer timer keeps it awake); free database and storage caps; a pause would stop sign-in, store and signer at once",
-      "source": "supabase/migrations, supabase/functions, docs/SIGNER_TO_SUPABASE_PLAN.md",
+      "limits": "Free database, storage and request caps; a pause or an exhausted quota would stop sign-in, store and signer at once. Work to cut repeated calls is in progress (10 Dec).",
+      "source": "supabase/migrations (applied up to 20261209000110), supabase/functions (35 ACTIVE), checked 2026-12-10",
+      "views": [
+        "services"
+      ]
+    },
+    {
+      "id": "svc-packages",
+      "label": "npm and crates.io",
+      "area": "External services",
+      "kind": "service",
+      "status": "live",
+      "purpose": "Download the open-source building blocks when the apps are built.",
+      "cost": "Free",
+      "paid": false,
+      "account": "none (read-only)",
+      "secrets": [
+        "none"
+      ],
+      "used_by": [
+        "all builds"
+      ],
+      "limits": "Build-time only; vendored copies live in the monorepo vendor folder",
+      "source": "package.json, apps/fork-native/Cargo.toml",
       "views": [
         "services"
       ]
@@ -1444,8 +1482,8 @@
         "API key \"supabase\" (sending access, forkgate.io), stored only in Supabase Auth custom SMTP"
       ],
       "used_by": [
-        "Edge Functions invite and accept_invite",
-        "beta signup"
+        "Edge Function invite",
+        "Supabase Auth emails"
       ],
       "limits": "3,000 emails/month and 100/day on the free plan; the sending domain needs DNS records (SPF, DKIM) Setup 2-3 Nov: DNS records added at Spaceship (DKIM, send/rsend CNAME, DMARC); Supabase custom SMTP still to be set by the owner.",
       "source": "supabase/functions/invite",
@@ -1475,7 +1513,100 @@
         "signer"
       ],
       "limits": "Test mode only; going live needs business verification and a payout bank account; disputes can claw money back for months",
-      "source": "supabase/functions/store_checkout, supabase/functions/stripe_webhook, apps/fork-signer/src/stripe.rs",
+      "source": "supabase/functions/store_checkout, supabase/functions/stripe_webhook, supabase/functions/_shared/stripe.ts",
+      "views": [
+        "services"
+      ]
+    },
+    {
+      "id": "svc-github-pages",
+      "label": "GitHub Pages",
+      "area": "External services",
+      "kind": "service",
+      "status": "live",
+      "purpose": "Hosts forkgate.io: landing, download, verify pages and this admin.",
+      "cost": "Free (public repository)",
+      "paid": false,
+      "account": "GitHub account timenet-cell",
+      "secrets": [
+        "none (GitHub login and 2FA)"
+      ],
+      "used_by": [
+        "site",
+        "Fork Admin"
+      ],
+      "limits": "Soft limits: 1 GB site, 100 GB/month traffic; static files only; the repository is public, so nothing secret may be committed",
+      "source": "fork.github.io: CNAME, index.html, admin/",
+      "views": [
+        "services"
+      ]
+    },
+    {
+      "id": "svc-github-actions",
+      "label": "GitHub Actions",
+      "area": "External services",
+      "kind": "service",
+      "status": "planned",
+      "purpose": "Runs the daily encrypted database backup. The workflow is committed and has never run yet.",
+      "cost": "Free plan (private repository with included minutes)",
+      "paid": false,
+      "account": "GitHub account timenet-cell, private repository fork-db-backups",
+      "secrets": [
+        "FORK_DB_URL (repository secret, not set yet)",
+        "AGE_RECIPIENT (repository variable, not set yet)"
+      ],
+      "used_by": [
+        "Database backup"
+      ],
+      "limits": "Private repositories have a monthly minutes allowance; a restore from a real cloud copy is not proven yet",
+      "source": "repo fork-db-backups .github/workflows/backup.yml; 0 runs (2026-12-10)",
+      "views": [
+        "services"
+      ]
+    },
+    {
+      "id": "svc-domain",
+      "label": "forkgate.io domain",
+      "area": "External services",
+      "kind": "service",
+      "status": "live",
+      "purpose": "The public address of the site and of every link in the apps.",
+      "cost": "Not zero-cost: yearly domain renewal (price and renewal date not recorded)",
+      "paid": true,
+      "account": "Spaceship (registrar and DNS), domain forkgate.io, expires 2027-10-15",
+      "secrets": [
+        "none in the repo (registrar login and DNS)"
+      ],
+      "used_by": [
+        "site",
+        "Fork Admin",
+        "every licence and verify link"
+      ],
+      "limits": "If the domain lapses, the site and verify links break; keep auto-renew on",
+      "source": "CNAME",
+      "views": [
+        "services"
+      ]
+    },
+    {
+      "id": "svc-jsdelivr",
+      "label": "jsDelivr CDN",
+      "area": "External services",
+      "kind": "service",
+      "status": "live",
+      "purpose": "Serves the Supabase browser library to the site, admin and /connect.",
+      "cost": "Free",
+      "paid": false,
+      "account": "none (no account)",
+      "secrets": [
+        "none"
+      ],
+      "used_by": [
+        "site",
+        "Fork Admin"
+      ],
+      "limits": "Pinned to supabase-js 2.45.4; if the CDN is down those pages cannot sign in",
+      "source": "index.html, admin/index.html:786",
       "views": [
         "services"
       ]
@@ -1497,11 +1628,10 @@
       ],
       "used_by": [
         "signer",
-        "Fork Music",
         "licence_verify"
       ],
       "limits": "Public devnet RPC is rate-limited and can be reset; the faucet caps airdrops",
-      "source": "packages/core-chain/src/solana, apps/fork-signer/src/bootstrap.rs",
+      "source": "packages/core-chain/src/solana, supabase/functions/signer_mint",
       "views": [
         "services"
       ]
@@ -1548,105 +1678,7 @@
         "Edge Functions licence_verify and move_back_plan"
       ],
       "limits": "Free plan has monthly request credits and a requests-per-second cap; the public Solana RPC has no DAS",
-      "source": "docs/CNFT_DESIGN.md, supabase/functions/licence_verify",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-github-pages",
-      "label": "GitHub Pages",
-      "area": "External services",
-      "kind": "service",
-      "status": "live",
-      "purpose": "Hosts forkgate.io: landing, beta signup, verify pages, /connect and this admin.",
-      "cost": "Free (public repository)",
-      "paid": false,
-      "account": "GitHub account timenet-cell",
-      "secrets": [
-        "none (GitHub login and 2FA)"
-      ],
-      "used_by": [
-        "site",
-        "Fork Admin",
-        "/connect"
-      ],
-      "limits": "Soft limits: 1 GB site, 100 GB/month traffic; static files only; the repository is public, so nothing secret may be committed",
-      "source": "CNAME, index.html, admin/, connect/",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-github-actions",
-      "label": "GitHub Actions",
-      "area": "External services",
-      "kind": "service",
-      "status": "planned",
-      "purpose": "A scheduled job that touches Supabase so it never pauses from idleness.",
-      "cost": "Free (public repository)",
-      "paid": false,
-      "account": "GitHub account timenet-cell",
-      "secrets": [
-        "planned: repository secret for the Supabase URL and anon key (names to be set)"
-      ],
-      "used_by": [
-        "keep-alive for Supabase"
-      ],
-      "limits": "No workflow is committed in the site repository yet; scheduled workflows are disabled after 60 days without commits",
-      "source": "docs/SIGNER_TO_SUPABASE_PLAN.md (keep-alive CI)",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-github-releases",
-      "label": "GitHub release feeds",
-      "area": "External services",
-      "kind": "service",
-      "status": "postponed",
-      "purpose": "Delivers app installers and signed automatic updates to testers.",
-      "cost": "Free (public repositories)",
-      "paid": false,
-      "account": "GitHub account timenet-cell",
-      "secrets": [
-        "FORK_UPDATER_KEY / FORK_UPDATER_KEYCHAIN (updater signing key, Keychain)",
-        "GitHub login used by gh"
-      ],
-      "used_by": [
-        "Fork Studio",
-        "Fork Music",
-        "Fork Labels",
-        "Fork Manager"
-      ],
-      "limits": "Feed repositories fork-studio-releases, fork-music-releases, fork-labels-releases, fork-manager-releases are still to create; release asset size limit 2 GB per file",
-      "source": "scripts/release_apps.sh, scripts/publish_release.sh",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-apple",
-      "label": "Apple Developer Program",
-      "area": "External services",
-      "kind": "service",
-      "status": "postponed",
-      "purpose": "Lets the apps open on other computers without the security warning (signing and notarisation).",
-      "cost": "Not zero-cost: 99 EUR/year, postponed to after the beta",
-      "paid": true,
-      "account": "unknown (no enrolment)",
-      "secrets": [
-        "FORK_SIGN_IDENTITY (Keychain identity)",
-        "FORK_NOTARY_PROFILE (notarytool profile in Keychain)"
-      ],
-      "used_by": [
-        "Fork Studio",
-        "Fork Music",
-        "Fork Labels",
-        "Fork Manager"
-      ],
-      "limits": "Until then testers open the apps with a one-time right-click, and builds use the local Fork Studio Dev certificate",
-      "source": "scripts/sign_notarize.sh, scripts/fork-entitlements.plist",
+      "source": "supabase/functions/licence_verify, move_back_plan and store_checkout (FORK_DAS_URL)",
       "views": [
         "services"
       ]
@@ -1657,7 +1689,7 @@
       "area": "External services",
       "kind": "service",
       "status": "live",
-      "purpose": "Lets the phone and the computer find each other for the direct tunnel.",
+      "purpose": "Lets two computers on the swarm find their public address so they can connect directly.",
       "cost": "Free (Google and Cloudflare public servers)",
       "paid": false,
       "account": "none (no account)",
@@ -1665,172 +1697,10 @@
         "none"
       ],
       "used_by": [
-        "/connect PWA",
-        "phone tunnel"
+        "Fork Studio"
       ],
-      "limits": "No uptime promise; STUN helps the phone and the computer find each other, then files go directly between them.",
-      "source": "apps/fork-p2p-web/index.html",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-jsdelivr",
-      "label": "jsDelivr CDN",
-      "area": "External services",
-      "kind": "service",
-      "status": "live",
-      "purpose": "Serves the Supabase browser library to the site, admin and /connect.",
-      "cost": "Free",
-      "paid": false,
-      "account": "none (no account)",
-      "secrets": [
-        "none"
-      ],
-      "used_by": [
-        "site",
-        "Fork Admin",
-        "/connect PWA"
-      ],
-      "limits": "Pinned to supabase-js 2.45.4; if the CDN is down those pages cannot sign in",
-      "source": "index.html, admin/index.html, connect/index.html",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-domain",
-      "label": "forkgate.io domain",
-      "area": "External services",
-      "kind": "service",
-      "status": "live",
-      "purpose": "The public address of the site and of every link in the apps.",
-      "cost": "Not zero-cost: yearly domain renewal (price and renewal date not recorded)",
-      "paid": true,
-      "account": "Spaceship (registrar and DNS), domain forkgate.io, expires 2027-10-15",
-      "secrets": [
-        "none in the repo (registrar login and DNS)"
-      ],
-      "used_by": [
-        "site",
-        "Fork Admin",
-        "/connect",
-        "every licence and verify link"
-      ],
-      "limits": "If the domain lapses, the site, verify links and the PWA all break; keep auto-renew on",
-      "source": "CNAME",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-packages",
-      "label": "npm and crates.io",
-      "area": "External services",
-      "kind": "service",
-      "status": "live",
-      "purpose": "Download the open-source building blocks when the apps are built.",
-      "cost": "Free",
-      "paid": false,
-      "account": "none (read-only)",
-      "secrets": [
-        "none"
-      ],
-      "used_by": [
-        "all builds"
-      ],
-      "limits": "Build-time only; vendored copies live in the monorepo vendor folder",
-      "source": "package.json, Cargo.toml",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-meta",
-      "label": "Meta Graph API",
-      "area": "External services",
-      "kind": "service",
-      "status": "live",
-      "purpose": "Posts videos and photos to Instagram and Facebook for the artist.",
-      "cost": "Free (Meta developer app)",
-      "paid": false,
-      "account": "unknown (Meta developer app and the artist's own Instagram/Facebook pages)",
-      "secrets": [
-        "access tokens kept locally by Fork Manager; names not in the repo"
-      ],
-      "used_by": [
-        "Fork Manager"
-      ],
-      "limits": "Needs a public media URL, so it depends on the tunnel chain; Meta app review limits who can use it",
-      "source": "apps/fork-manager/server/modulos_privados.py, apps/fork-manager/src-tauri/src/social_publisher.rs",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-soundcloud",
-      "label": "SoundCloud API",
-      "area": "External services",
-      "kind": "service",
-      "status": "live",
-      "purpose": "Uploads and reads releases on the label's SoundCloud account.",
-      "cost": "Free API (needs the account's own plan for uploads)",
-      "paid": false,
-      "account": "unknown (label account and API app)",
-      "secrets": [
-        "SoundCloud client id and secret, kept locally by Fork Labels"
-      ],
-      "used_by": [
-        "Fork Labels"
-      ],
-      "limits": "API access by approval; per-app request limits",
-      "source": "apps/fork-labels/server/sc_api.py",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-google",
-      "label": "Google (Gmail, YouTube)",
-      "area": "External services",
-      "kind": "service",
-      "status": "live",
-      "purpose": "Sends label emails and publishes to YouTube with the artist's own Google account.",
-      "cost": "Free (Google Cloud project)",
-      "paid": false,
-      "account": "unknown (Google Cloud project and the artist's own account)",
-      "secrets": [
-        "GOOGLE_TOKEN (local token file)",
-        "SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM"
-      ],
-      "used_by": [
-        "Fork Labels",
-        "Fork Manager"
-      ],
-      "limits": "Gmail daily sending cap; YouTube Data API daily quota; OAuth consent screen in testing mode expires tokens after 7 days",
-      "source": "apps/fork-labels/server/mailer.py, apps/fork-manager/server/publicar.py",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "id": "svc-tunnels",
-      "label": "Tunnel providers",
-      "area": "External services",
-      "kind": "service",
-      "status": "live",
-      "purpose": "Give Fork Manager a temporary public address so Instagram can fetch a video.",
-      "cost": "Free (Tailscale Funnel, Cloudflare quick tunnel, Pinggy, Serveo)",
-      "paid": false,
-      "account": "unknown (Tailscale account)",
-      "secrets": [
-        "none in the repo (Tailscale login)"
-      ],
-      "used_by": [
-        "Fork Manager"
-      ],
-      "limits": "Fallback chain, in order: Tailscale Funnel, Cloudflare, Pinggy, Serveo; the last two were unreliable in tests",
-      "source": "apps/fork-manager/server/CHANGELOG.md",
+      "limits": "No uptime promise; files then go directly between the computers.",
+      "source": "apps/fork-native/src/online/p2p.rs:148; packages/core-p2p/src/wire/stun.rs:18",
       "views": [
         "services"
       ]
@@ -1846,14 +1716,6 @@
       ]
     },
     {
-      "from": "music",
-      "to": "supabase",
-      "label": "store · licences · passes",
-      "views": [
-        "overview"
-      ]
-    },
-    {
       "from": "studio",
       "to": "swarm",
       "label": "encrypted blocks",
@@ -1862,41 +1724,9 @@
       ]
     },
     {
-      "from": "music",
-      "to": "swarm",
-      "label": "release blocks",
-      "views": [
-        "overview"
-      ]
-    },
-    {
-      "from": "phone",
-      "to": "studio",
-      "label": "WebRTC tunnel · /m",
-      "views": [
-        "overview"
-      ]
-    },
-    {
-      "from": "phone",
-      "to": "connect",
-      "label": "opens the PWA",
-      "views": [
-        "overview"
-      ]
-    },
-    {
-      "from": "phone",
-      "to": "swarm",
-      "label": "reads the account catalog",
-      "views": [
-        "overview"
-      ]
-    },
-    {
       "from": "studio",
-      "to": "site",
-      "label": "licence · verify pages",
+      "to": "edge-functions",
+      "label": "sign-in · checkout",
       "views": [
         "overview"
       ]
@@ -1904,7 +1734,7 @@
     {
       "from": "site",
       "to": "supabase",
-      "label": "signup · survey · verify",
+      "label": "signup · verify",
       "views": [
         "overview"
       ]
@@ -1912,15 +1742,7 @@
     {
       "from": "admin",
       "to": "supabase",
-      "label": "admin RPCs · reads",
-      "views": [
-        "overview"
-      ]
-    },
-    {
-      "from": "connect",
-      "to": "swarm",
-      "label": "swarm reader",
+      "label": "admin reads",
       "views": [
         "overview"
       ]
@@ -1928,7 +1750,7 @@
     {
       "from": "supabase",
       "to": "signer",
-      "label": "mint jobs · key requests",
+      "label": "timer · mint jobs",
       "views": [
         "overview"
       ]
@@ -1936,7 +1758,7 @@
     {
       "from": "signer",
       "to": "stripe",
-      "label": "payments · payouts",
+      "label": "payments",
       "views": [
         "overview"
       ]
@@ -1944,191 +1766,111 @@
     {
       "from": "signer",
       "to": "solana",
-      "label": "mint · transfer · freeze",
+      "label": "devnet seals",
       "views": [
         "overview"
       ]
     },
     {
-      "from": "site",
+      "from": "studio",
       "to": "github",
-      "label": "release feed · /download",
+      "label": "updates",
       "views": [
         "overview"
       ]
     },
     {
       "from": "backup",
-      "to": "swarm",
-      "label": "encrypted database shards",
+      "to": "supabase",
+      "label": "daily dump",
       "views": [
         "overview"
       ]
     },
     {
       "from": "studio-shell",
-      "to": "studio-sidecar",
-      "label": "starts and stops",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "studio-sidecar",
-      "to": "studio-server",
-      "label": "serves 127.0.0.1",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "studio-shell",
       "to": "studio-native",
-      "label": "menus · tray · shortcut",
+      "label": "menus · shortcut",
       "views": [
         "studio"
       ]
     },
     {
       "from": "studio-shell",
-      "to": "studio-windows",
-      "label": "Windows target",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "studio-native",
-      "to": "studio-settings",
-      "label": "opens Settings",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "studio-server",
-      "to": "studio-samples",
-      "label": "palette · sample search",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "studio-server",
-      "to": "studio-network",
-      "label": "sharing · Signals",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "studio-server",
-      "to": "studio-mobile",
-      "label": "serves /m",
+      "to": "studio-updater",
+      "label": "Update button",
       "views": [
         "studio"
       ]
     },
     {
       "from": "studio-library",
-      "to": "studio-dj",
-      "label": "decks · playlists",
+      "to": "studio-versions",
+      "label": "Save Version",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "studio-settings",
-      "to": "studio-api",
-      "label": "local API",
+      "from": "studio-library",
+      "to": "studio-autorender",
+      "label": "render queue",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "studio-feedback",
-      "to": "studio-api",
-      "label": "queued reports",
+      "from": "studio-account",
+      "to": "studio-network",
+      "label": "session",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "studio-backup",
-      "to": "studio-api",
-      "label": "backup jobs",
+      "from": "studio-network",
+      "to": "studio-core-room",
+      "label": "chat room",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "f909-bridge",
-      "to": "studio-api",
-      "label": "read-only index",
+      "from": "studio-network",
+      "to": "studio-presence",
+      "label": "online state",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "fork-ui-py",
-      "to": "studio-api",
-      "label": "shell · account",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "fork-barra",
-      "to": "core-audio",
-      "label": "player commands",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "fork-ui-compra",
-      "to": "studio-ipc",
-      "label": "buying bridge",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "studio-api",
-      "to": "studio-ipc",
-      "label": "HTTP · service token",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "studio-ipc",
-      "to": "core-audio",
-      "label": "audio_* commands",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "studio-ipc",
+      "from": "studio-versions",
       "to": "core-crypto",
-      "label": "keys · signatures",
+      "label": "signed manifests",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "studio-ipc",
-      "to": "core-cloud",
-      "label": "cloud_* commands",
+      "from": "studio-structure",
+      "to": "fork-daw-cli",
+      "label": "read set",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "studio-ipc",
-      "to": "fan-delivery",
-      "label": "buyer bridge",
+      "from": "fork-daw-cli",
+      "to": "core-daw",
+      "label": "ALS parser",
+      "views": [
+        "studio"
+      ]
+    },
+    {
+      "from": "studio-samples",
+      "to": "core-audio",
+      "label": "analysis",
       "views": [
         "studio"
       ]
@@ -2142,49 +1884,9 @@
       ]
     },
     {
-      "from": "core-daw",
-      "to": "core-version",
-      "label": "version diffs",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "fork-daw-cli",
-      "to": "core-daw",
-      "label": "ALS · analysis",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "core-rbexport",
-      "to": "core-daw",
-      "label": "playlist export",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "core-crypto",
-      "to": "core-cloud",
-      "label": "auth · metadata",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "core-p2p",
-      "to": "swarm",
-      "label": "blocks · leases",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "core-rtc",
-      "to": "phone",
-      "label": "WebRTC tunnel",
+      "from": "studio-music",
+      "to": "fan-delivery",
+      "label": "play · download",
       "views": [
         "studio"
       ]
@@ -2198,41 +1900,33 @@
       ]
     },
     {
+      "from": "core-p2p",
+      "to": "swarm",
+      "label": "blocks · leases",
+      "views": [
+        "studio"
+      ]
+    },
+    {
       "from": "core-chain",
       "to": "signer",
-      "label": "licence terms · Solana",
+      "label": "licence terms",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "desktop",
-      "to": "site",
-      "label": "updater feed · links",
+      "from": "studio-updater",
+      "to": "github",
+      "label": "signed feed",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "fan-delivery",
-      "to": "swarm",
-      "label": "release blocks",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "core-cloud",
-      "to": "signer",
-      "label": "mint jobs · keys",
-      "views": [
-        "studio"
-      ]
-    },
-    {
-      "from": "studio-library",
-      "to": "data-local",
-      "label": "index · files",
+      "from": "core-crypto",
+      "to": "catalog-db",
+      "label": "records",
       "views": [
         "studio"
       ]
@@ -2240,41 +1934,25 @@
     {
       "from": "studio-versions",
       "to": "block-store",
-      "label": "versions · blocks",
+      "label": "blocks",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "studio-settings",
+      "from": "studio-account",
       "to": "keychain",
-      "label": "artist key",
+      "label": "keys",
       "views": [
         "studio"
       ]
     },
     {
-      "from": "core-crypto",
-      "to": "block-store",
-      "label": "encrypt blocks",
+      "from": "studio-library",
+      "to": "library-db",
+      "label": "index",
       "views": [
         "studio"
-      ]
-    },
-    {
-      "from": "music-shell",
-      "to": "music-sidecar",
-      "label": "starts server",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-sidecar",
-      "to": "music-server",
-      "label": "serves 127.0.0.1",
-      "views": [
-        "music"
       ]
     },
     {
@@ -2289,38 +1967,6 @@
       "from": "music-heartbeat",
       "to": "music-bridge",
       "label": "keep-alive · seed",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-server",
-      "to": "music-store",
-      "label": "store fragments",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-server",
-      "to": "music-library",
-      "label": "library fragments",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-server",
-      "to": "music-passes",
-      "label": "passes",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-server",
-      "to": "music-network",
-      "label": "network settings",
       "views": [
         "music"
       ]
@@ -2350,49 +1996,9 @@
       ]
     },
     {
-      "from": "music-checkout",
-      "to": "fork-ui-compra",
-      "label": "checkout UI",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-player",
-      "to": "fork-barra",
-      "label": "decrypted audio",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-wallet",
-      "to": "fork-ui-compra",
-      "label": "SIWS · move back",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-receipts",
-      "to": "fork-ui-compra",
-      "label": "receipt page",
-      "views": [
-        "music"
-      ]
-    },
-    {
       "from": "music-session",
       "to": "music-login",
       "label": "restore session",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "fork-ui-compra",
-      "to": "fan-delivery",
-      "label": "native bridge",
       "views": [
         "music"
       ]
@@ -2424,15 +2030,7 @@
     {
       "from": "fan-delivery",
       "to": "music-encrypted-lib",
-      "label": "FKR1 · blocks",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "core-crypto",
-      "to": "music-encrypted-lib",
-      "label": "FKB2 · FKM1 · FKR1",
+      "label": "encrypted blocks",
       "views": [
         "music"
       ]
@@ -2448,7 +2046,7 @@
     {
       "from": "core-cloud",
       "to": "supabase",
-      "label": "REST · RPC · Realtime",
+      "label": "REST · RPC",
       "views": [
         "music"
       ]
@@ -2456,15 +2054,7 @@
     {
       "from": "core-chain",
       "to": "signer",
-      "label": "tx layouts · licence",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "core-cloud",
-      "to": "signer",
-      "label": "key requests",
+      "label": "licence layout",
       "views": [
         "music"
       ]
@@ -2472,7 +2062,7 @@
     {
       "from": "supabase",
       "to": "signer",
-      "label": "mint jobs · key requests",
+      "label": "mint jobs",
       "views": [
         "music"
       ]
@@ -2480,7 +2070,7 @@
     {
       "from": "signer",
       "to": "stripe",
-      "label": "payments · payouts",
+      "label": "payments",
       "views": [
         "music"
       ]
@@ -2488,31 +2078,7 @@
     {
       "from": "signer",
       "to": "solana",
-      "label": "mint · transfer · freeze",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-library",
-      "to": "swarm",
-      "label": "download blocks",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-network",
-      "to": "core-p2p",
-      "label": "limits · reach",
-      "views": [
-        "music"
-      ]
-    },
-    {
-      "from": "music-heartbeat",
-      "to": "supabase",
-      "label": "seed announce",
+      "label": "seals",
       "views": [
         "music"
       ]
@@ -2521,14 +2087,6 @@
       "from": "studio",
       "to": "svc-supabase",
       "label": "account · projects",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "from": "music",
-      "to": "svc-supabase",
-      "label": "store · licences",
       "views": [
         "services"
       ]
@@ -2606,9 +2164,9 @@
       ]
     },
     {
-      "from": "site",
+      "from": "backup",
       "to": "svc-github-actions",
-      "label": "keep-alive job",
+      "label": "daily backup",
       "views": [
         "services"
       ]
@@ -2630,14 +2188,6 @@
       ]
     },
     {
-      "from": "music",
-      "to": "svc-github-releases",
-      "label": "updates",
-      "views": [
-        "services"
-      ]
-    },
-    {
       "from": "studio",
       "to": "svc-apple",
       "label": "signing later",
@@ -2646,25 +2196,9 @@
       ]
     },
     {
-      "from": "manager",
-      "to": "svc-github-releases",
-      "label": "updates",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "from": "labels",
-      "to": "svc-github-releases",
-      "label": "updates",
-      "views": [
-        "services"
-      ]
-    },
-    {
-      "from": "connect",
+      "from": "swarm",
       "to": "svc-stun",
-      "label": "WebRTC",
+      "label": "public address",
       "views": [
         "services"
       ]
@@ -2710,7 +2244,7 @@
       ]
     },
     {
-      "from": "music",
+      "from": "studio",
       "to": "svc-packages",
       "label": "build",
       "views": [
