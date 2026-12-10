@@ -28,7 +28,6 @@
 }}
 .tema-linha{display:inline-flex;gap:4px;align-items:center}
 :root[data-accent="forest"]{--red:#1f8a5b}
-.tema-cor .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .tema-modo{font:600 12px/1 var(--sans);padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
 .tema-modo:hover{color:var(--text)}
 .tema-modo.on{background:var(--red);border-color:var(--red);color:var(--red-ink)}
@@ -468,17 +467,11 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
   const aplica=k=>{ if(k==='light'||k==='dark') root.dataset.theme=k; else delete root.dataset.theme;
     document.querySelectorAll('.tema-modo').forEach(b=>b.classList.toggle('on',b.dataset.modo===k)); };
   aplica(m);
-  // Cor de realce da marca: Jade (por omissao) ou Forest, como o Appearance das apps
-  let c='jade'; try{ c=localStorage.getItem('fork-admin-accent')||'jade'; }catch(e){}
-  const cor=k=>{ if(k==='forest') root.dataset.accent='forest'; else delete root.dataset.accent;
-    document.querySelectorAll('.tema-cor').forEach(b=>b.classList.toggle('on',b.dataset.cor===k)); };
-  cor(c);
+  // Cor de realce da marca: Forest, fixa (dono 10-12: o Jade e a escolha sairam).
+  root.dataset.accent='forest';
   document.addEventListener('DOMContentLoaded',()=>{
-    aplica(m); cor(c);
-    document.querySelectorAll('.tema-cor').forEach(b=>b.addEventListener('click',()=>{
-      c=b.dataset.cor; try{ localStorage.setItem('fork-admin-accent',c); }catch(e){}
-      cor(c);
-    }));
+    aplica(m);
+
     document.querySelectorAll('.tema-modo').forEach(b=>b.addEventListener('click',()=>{
       m=b.dataset.modo; try{ localStorage.setItem('fork-admin-theme',m); }catch(e){}
       aplica(m);
@@ -514,14 +507,14 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
     <span class="tag">Admin</span>
     <h1>No access</h1>
     <p style="font-size:14px;color:var(--muted);margin:0 0 12px">This account isn’t an admin.</p>
-    <span class="tema-linha" role="group" aria-label="Appearance"><button type="button" class="tema-modo" data-modo="light">Light</button><button type="button" class="tema-modo" data-modo="dark">Dark</button><button type="button" class="tema-modo" data-modo="system">System</button></span><span class="tema-linha" role="group" aria-label="Accent colour"><button type="button" class="tema-modo tema-cor" data-cor="jade"><span class="dot" style="background:#00a36c"></span>Jade</button><button type="button" class="tema-modo tema-cor" data-cor="forest"><span class="dot" style="background:#1f8a5b"></span>Forest</button></span>
+    <span class="tema-linha" role="group" aria-label="Appearance"><button type="button" class="tema-modo" data-modo="light">Light</button><button type="button" class="tema-modo" data-modo="dark">Dark</button><button type="button" class="tema-modo" data-modo="system">System</button></span>
     <button class="lnk" id="out2" type="button">Sign out</button>
   </section>
 
   <section id="v-dash" class="hidden">
     <div class="top">
       <h1>Dashboard</h1>
-      <div class="who"><span id="who"></span><span class="tema-linha" role="group" aria-label="Appearance"><button type="button" class="tema-modo" data-modo="light">Light</button><button type="button" class="tema-modo" data-modo="dark">Dark</button><button type="button" class="tema-modo" data-modo="system">System</button></span><span class="tema-linha" role="group" aria-label="Accent colour"><button type="button" class="tema-modo tema-cor" data-cor="jade"><span class="dot" style="background:#00a36c"></span>Jade</button><button type="button" class="tema-modo tema-cor" data-cor="forest"><span class="dot" style="background:#1f8a5b"></span>Forest</button></span><a class="lnk" href="/?beta" target="_blank" rel="noopener">View site as beta</a><button class="lnk" id="refresh" type="button">Refresh</button><button class="lnk" id="out" type="button">Sign out</button></div>
+      <div class="who"><span id="who"></span><span class="tema-linha" role="group" aria-label="Appearance"><button type="button" class="tema-modo" data-modo="light">Light</button><button type="button" class="tema-modo" data-modo="dark">Dark</button><button type="button" class="tema-modo" data-modo="system">System</button></span><a class="lnk" href="/?beta" target="_blank" rel="noopener">View site as beta</a><button class="lnk" id="refresh" type="button">Refresh</button><button class="lnk" id="out" type="button">Sign out</button></div>
     </div>
     <div id="err" class="msg" role="status" aria-live="polite"></div>
     <div class="dash">
