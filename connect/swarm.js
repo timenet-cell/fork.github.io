@@ -1,4 +1,4 @@
-// Fork network on the phone (ENCRYPTION_SWARM_PLAN §2.G-4 step 2): read your projects from the swarm, with your main Mac off.
+// Fork network on the phone (ENCRYPTION_SWARM_PLAN §2.G-4 step 2): read your projects from the swarm, with your main computer off.
 // Tudo no telemovel, so com o WebCrypto do browser (sem bibliotecas):
 //  - a CHAVE DE DISPOSITIVO nasce aqui (semente aleatoria) e fica so como CryptoKey NAO exportavel no IndexedDB:
 //    Ed25519 (identidade = PeerId libp2p, assina o desafio dos anfitrioes) e a X25519 derivada dela (abre o FKX1);
@@ -157,6 +157,13 @@
     return -w / Math.log(u);
   }
 
+  // ── descarga de varias fontes (swarm/multi.rs) ───────────────────────────────────────────────────────────
+  // Ate 4 anfitrioes ligados ao mesmo tempo (os melhores na pontuacao de colocacao), 2 pedidos em voo por
+  // anfitriao: cada um leva o bloco seguinte que ainda falta quando acaba um (o mais rapido leva mais). Um bloco
+  // que falha (nao tem, cid/tag/SHA errados, erro) volta a fila e nao se pede mais a essa fonte; uma fonte que cai
+  // sai da descarga. Com menos de 2 fontes ligadas, fica o caminho de sempre: um bloco de cada vez.
+  const FONTES_MAX = 4, EM_VOO = 2;
+
   // ── uma ligacao WebRTC direta a um anfitriao (swarm_web.rs) ──────────────────────────────────────────────
   const CANAL = 'fork-swarm/1';
   function rand(n) { const a = g.crypto.getRandomValues(new Uint8Array(n)); return btoa(String.fromCharCode(...a)).replace(/[+/=]/g, '').slice(0, n); }
@@ -243,22 +250,130 @@
       this.links.set(h.peer_id, p.catch(() => null));
       return p;
     }
+    // Um bloco de UM anfitriao, conferido pelo cid (SHA-256 da cifra); um anfitriao que nao abre fica marcado.
+    async fetchOn(h, cid) {
+      let l;
+      try { l = await this.link(h); } catch (e) { this.bad.add(h.peer_id); throw e; }
+      const b = await l.get(cid);
+      if (hex(await sha256(b)) !== cid) {
+        this.log('host ' + h.peer_id.slice(-6) + ' sent bytes that are not ' + cid.slice(0, 8));
+        throw Object.assign(new Error('bytes that are not ' + cid.slice(0, 8)), { code: 'bad_block' });
+      }
+      this.stats.hosts.add(h.peer_id); this.stats.bytes += b.length;
+      return b;
+    }
+    semFonte(ult) {
+      return Object.assign(new Error(this.hosts.length ? 'No device holding this part of your project can be reached right now.' : 'No device on the Fork network can be reached from this phone right now.'), { code: 'unreachable', cause: ult });
+    }
     // Um bloco pelo cid, do primeiro anfitriao (por pontuacao) que o tiver; a cifra confere-se pelo cid.
     async fetch(cid) {
       const ord = await Promise.all(this.hosts.filter(h => !this.bad.has(h.peer_id)).map(async h => [await score(cid, h.peer_id, h.uptime), h]));
       ord.sort((a, b) => b[0] - a[0]);
       let ult;
       for (const [, h] of ord) {
-        let l;
-        try { l = await this.link(h); } catch (e) { this.bad.add(h.peer_id); ult = e; continue; }
-        try {
-          const b = await l.get(cid);
-          if (hex(await sha256(b)) !== cid) { this.log('host ' + h.peer_id.slice(-6) + ' sent bytes that are not ' + cid.slice(0, 8)); continue; }
-          this.stats.hosts.add(h.peer_id); this.stats.bytes += b.length;
-          return b;
-        } catch (e) { ult = e; }
+        try { return await this.fetchOn(h, cid); } catch (e) { ult = e; }
       }
-      throw Object.assign(new Error(this.hosts.length ? 'No device holding this part of your project can be reached right now.' : 'No device on the Fork network can be reached from this phone right now.'), { code: 'unreachable', cause: ult });
+      throw this.semFonte(ult);
+    }
+    // Os anfitrioes por pontuacao para um ficheiro: a de cada bloco (`placement::score`) e a soma para escolher os
+    // melhores. Fica tambem a ordem de cada bloco, para os reintentos.
+    async ordem(cids) {
+      const hs = this.hosts.filter(h => !this.bad.has(h.peer_id));
+      const m = await Promise.all(hs.map(async h => ({ h, s: await Promise.all(cids.map(cid => score(cid, h.peer_id, h.uptime))) })));
+      for (const x of m) x.total = x.s.reduce((a, b) => a + b, 0);
+      m.sort((a, b) => b.total - a.total);
+      return { ordem: m, porBloco: cids.map((_, i) => [...m].sort((a, b) => b.s[i] - a.s[i])) };
+    }
+    // Traz todos os `cids` de varias fontes: `recebe(i, cifra)` confere e decifra o bloco (cid, tag, SHA do texto) e
+    // `avanca(i, fontes)` diz o andamento (fontes = as que ja entregaram pelo menos um bloco).
+    async pull(cids, recebe, avanca = () => {}) {
+      const n = cids.length;
+      if (!n) return;
+      // Sem anfitrioes no registo (ou um leitor que os serve por outro caminho): um bloco de cada vez pelo `fetch`.
+      if (!this.hosts.length) {
+        for (let i = 0; i < n; i++) { await recebe(i, await this.fetch(cids[i])); avanca(i, this.stats.hosts.size || 1); }
+        return;
+      }
+      const { ordem, porBloco } = await this.ordem(cids);
+      // Liga-se aos melhores em paralelo; quem nao abre sai (como um anfitriao que cai).
+      const top = ordem.slice(0, FONTES_MAX);
+      const vivas = (await Promise.all(top.map(async x => {
+        try { return { ...x, l: await this.link(x.h) }; } catch (e) { this.bad.add(x.h.peer_id); this.log('host ' + x.h.peer_id.slice(-6) + ': ' + e.message); return null; }
+      }))).filter(Boolean);
+      let ult;
+      // Tudo de uma fonte so (ou nenhuma): o caminho de sempre, um bloco de cada vez.
+      if (vivas.length < 2) {
+        const f = new Set();
+        for (let i = 0; i < n; i++) {
+          let ok = false;
+          for (const x of porBloco[i]) {
+            if (this.bad.has(x.h.peer_id)) continue;
+            try {
+              await recebe(i, await this.fetchOn(x.h, cids[i]));
+              f.add(x.h.peer_id); ok = true; break;
+            } catch (e) { ult = e; }
+          }
+          if (!ok) throw this.semFonte(ult);
+          avanca(i, f.size);
+        }
+        return;
+      }
+      const feito = new Array(n).fill(false);
+      const voando = new Set(), mortos = new Set(), fontes = new Set();
+      const falhou = Array.from({ length: n }, () => new Set());
+      const esperas = new Set();
+      const acorda = () => { for (const r of esperas) r(); esperas.clear(); };
+      // O bloco seguinte que esta fonte ainda pode pedir (os que ja falharam nela ficam de fora).
+      const pega = peer => {
+        for (let i = 0; i < n; i++) if (!feito[i] && !voando.has(i) && !falhou[i].has(peer)) { voando.add(i); return i; }
+        return -1;
+      };
+      // Cada fonte tem EM_VOO "lugares"; quando um acaba leva o proximo bloco que ainda falta.
+      const lugar = async x => {
+        const peer = x.h.peer_id;
+        while (!mortos.has(peer)) {
+          const i = pega(peer);
+          if (i < 0) {
+            const restam = [];
+            for (let j = 0; j < n; j++) if (!feito[j]) restam.push(j);
+            if (!restam.length) return;
+            if (restam.some(j => voando.has(j))) { await new Promise(r => esperas.add(r)); continue; }
+            return; // o que falta ja falhou nesta fonte: outra (ou o fim) trata disso
+          }
+          try {
+            const b = await x.l.get(cids[i]);
+            if (x.l.closed) throw new Error('connection closed');
+            if (hex(await sha256(b)) !== cids[i]) throw new Error('bytes that are not ' + cids[i].slice(0, 8));
+            await recebe(i, b);
+            feito[i] = true;
+            this.stats.hosts.add(peer); this.stats.bytes += b.length;
+            fontes.add(peer);
+            avanca(i, fontes.size);
+          } catch (e) {
+            ult = e;
+            if (x.l.closed) { mortos.add(peer); this.bad.add(peer); }        // a fonte caiu: sai da descarga
+            else falhou[i].add(peer);                                       // o bloco vai a outra fonte
+          } finally { voando.delete(i); acorda(); }
+        }
+      };
+      await Promise.all(vivas.flatMap(x => [lugar(x), lugar(x)]));
+      // O que falhou em todas as fontes ligadas ainda pode estar num anfitriao que nao entrou nos 4 melhores.
+      for (let i = 0; i < n; i++) {
+        if (feito[i]) continue;
+        let ok = false;
+        for (const x of porBloco[i]) {
+          if (falhou[i].has(x.h.peer_id) || mortos.has(x.h.peer_id) || this.bad.has(x.h.peer_id)) continue;
+          try {
+            const b = await this.fetchOn(x.h, cids[i]);
+            await recebe(i, b);
+            feito[i] = true; fontes.add(x.h.peer_id);
+            avanca(i, fontes.size);
+            ok = true; break;
+          } catch (e) { ult = e; falhou[i].add(x.h.peer_id); }
+        }
+        if (!ok) throw this.semFonte(ult);
+      }
+      if (!feito.every(Boolean)) throw this.semFonte(ult);
     }
     async catalog() {
       const uc = await this.cloud.userCatalog();
@@ -281,19 +396,26 @@
       if (!body.version || body.version.id !== entry.pointer.version_id) throw new Error('the swarm manifest is for another version');
       return body;
     }
-    // Um ficheiro da versao, inteiro e conferido (blocos e o SHA-256 do todo). `onProgress(bytes, total)`.
+    // Um ficheiro da versao, inteiro e conferido (blocos e o SHA-256 do todo). `onProgress(bytes, total, sources)`.
+    // Os blocos vem de varias fontes ao mesmo tempo (`pull`, como o `multi.rs`); cada um continua conferido pelo cid,
+    // pela tag AES-GCM e pelo SHA-256 do texto, e o ficheiro pelo SHA-256 inteiro.
     async file(entry, body, path, onProgress = () => {}) {
       const f = body.version.manifest.files.find(f => f.path === path);
       if (!f) throw new Error('no such file in this version');
-      const parts = []; let n = 0;
-      for (const c of f.chunks) {
+      const cids = f.chunks.map(c => {
         const cid = body.cids[c.sha256];
         if (!cid) throw new Error('the manifest has no cid for a block');
-        const b = await this.fetch(cid);
+        return cid;
+      });
+      const parts = new Array(cids.length); let n = 0;
+      // `recebe` confere e decifra: se falhar (cid/tag/SHA/tamanho), o bloco vai a outra fonte.
+      const recebe = async (i, b) => {
+        const c = f.chunks[i];
         const p = await openBlock(this.keyFor(entry, epochOf(b)), unhex(c.sha256), b);
         if (p.length !== Number(c.size)) throw new Error('a block has the wrong size');
-        parts.push(p); n += p.length; onProgress(n, Number(f.size));
-      }
+        parts[i] = p;
+      };
+      await this.pull(cids, recebe, (i, sources) => { n += parts[i].length; onProgress(n, Number(f.size), sources); });
       const all = cat(...parts);
       if (all.length !== Number(f.size) || hex(await sha256(all)) !== f.sha256) throw new Error('the file does not match its SHA-256');
       return all;
@@ -301,5 +423,23 @@
     close() { for (const p of this.links.values()) p.then(l => l && l.close()); this.links.clear(); }
   }
 
-  g.ForkSwarm = { openBlock, openManifest, unwrapFromDevice, deviceFromSeed, deviceKey, supported, peerIdOf, accountKey, webAddr, answerSdp, score, Reader, cache, hex, unhex, bytea, sha256 };
+  // Porque e que a funcao `device_cert` nao deu o certificado. `status` 0 = o pedido nem teve resposta (rede ou CORS).
+  function certError(status, out) {
+    const o = out || {};
+    const porCodigo = {
+      terms_required: 'Accept the Fork network terms in Fork Studio on your computer first.',
+      account_suspended: 'This account is suspended from the Fork network.',
+      device_not_yours: 'This phone isn’t registered to your account. Sign out, sign in and try again.',
+    }[o.code];
+    if (porCodigo) return porCodigo;
+    if (!status) return 'Couldn’t reach the certificate service. Check your connection and try again.';
+    if (status === 401) return 'Your sign-in has expired. Sign out and sign in again.';
+    if (status === 400) return 'The certificate service didn’t accept this phone’s ID (400).';
+    if (status === 503) return 'The Fork network isn’t set up yet (503).';
+    if (status === 500) return 'The certificate service failed (500). Try again in a moment.';
+    const porque = o.error || o.message;
+    return 'Couldn’t get a network certificate (' + status + (porque ? ': ' + String(porque).slice(0, 80) : '') + ').';
+  }
+
+  g.ForkSwarm = { certError, openBlock, openManifest, unwrapFromDevice, deviceFromSeed, deviceKey, supported, peerIdOf, accountKey, webAddr, answerSdp, score, Reader, cache, hex, unhex, bytea, sha256 };
 })(globalThis);
