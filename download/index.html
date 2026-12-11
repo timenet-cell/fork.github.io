@@ -62,24 +62,15 @@ pre{font:13px/1.4 var(--mono);background:var(--field);border:1px solid var(--lin
     <p class="msg" id="msg" role="status" aria-live="polite">Checking the latest version…</p>
 
     <h2>Opening it the first time on macOS</h2>
-    <p>Fork Studio isn’t notarized by Apple yet, so macOS asks you to confirm the first time you open it. You only do this once. After that it opens like any other app, and updates arrive inside the app.</p>
+    <p>macOS asks you to confirm the first time you open Fork Studio. You only do this once.</p>
     <ol>
-      <li><b>Move it to Applications.</b> Open the downloaded zip and drag <b>Fork Studio</b> into your <b>Applications</b> folder.</li>
-      <li><b>Try to open it.</b> macOS says it can’t verify the app. That’s expected. Click <b>Done</b>.</li>
-      <li><b>Allow it.</b> Go to <b>System Settings, Privacy &amp; Security</b>, scroll to the Security section and click <b>Open Anyway</b> next to Fork Studio.</li>
-      <li><b>Confirm.</b> Click <b>Open Anyway</b> once more and enter your password or use Touch ID.</li>
+      <li>Drag <b>Fork Studio</b> into your <b>Applications</b> folder and open it. When macOS says it can’t check the app, click <b>Done</b>.</li>
+      <li>Open <b>System Settings › Privacy &amp; Security</b> and click <b>Open Anyway</b>.</li>
     </ol>
-    <p class="note">Don’t see Open Anyway? It shows for about an hour after the first attempt. Open Fork Studio again, then go back to Privacy &amp; Security.</p>
-    <p class="note">Prefer Terminal? This clears the downloaded-from-the-internet flag:</p>
-    <pre>xattr -dr com.apple.quarantine "/Applications/Fork Studio.app"</pre>
+    <p class="note">After that it opens like any other app, and updates arrive inside the app.</p>
 
     <h2>Installing it on Windows</h2>
-    <p>The installer isn’t code-signed yet, so Windows SmartScreen may stop it the first time.</p>
-    <ol>
-      <li><b>Run the installer.</b> Open the downloaded <b>.exe</b> file.</li>
-      <li><b>Click More info</b> in the “Windows protected your PC” dialog.</li>
-      <li><b>Click Run anyway</b> and follow the installer.</li>
-    </ol>
+    <p>Open the downloaded <b>.exe</b>. If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>.</p>
   </div>
 </main>
 <script>
