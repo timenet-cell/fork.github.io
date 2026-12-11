@@ -355,7 +355,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 // Primeiro um pedido simples ao Studio do Mac (prova que o tunel anda) e so depois se abre o iframe.
 function sondaEAbre(c, nome) {
   c.sonda = { id: 'probe' }; c.res = {};
-  c.dc.send(JSON.stringify({ t: 'req', id: 'probe', method: 'GET', path: '/api/quem' }));
+  c.dc.send(JSON.stringify({ t: 'req', id: 'probe', method: 'GET', path: '/m' }));
   c.sondaT = setTimeout(() => { if (conn === c && !c.aberto2) falhou('Connected, but ' + nome + ' did not answer. Is Fork Studio running on that device?'); }, 10000);
 }
 function sondaResposta(c, m) {
@@ -468,6 +468,7 @@ async function netNuvem(dev) {
     r = await sb.from('devices').insert({ user_id: u, peer_id: dev.peer }).select('id').single();
     if (r.error) throw new Error('Couldn’t add this phone to your account.');
     deviceId = r.data.id; log('net: this phone registered as a device');
+    await anuncia(); // o computador ve a chave nova na presenca e embrulha-lhe a chave da conta
   }
   anuncia();
   // O cert da Fork deste telemovel (7 dias): pedido outra vez quando falta menos de 1 dia.
@@ -501,12 +502,18 @@ async function netAbre() {
       dev = await ForkSwarm.deviceKey(true);
     }
     netMsg('Opening your catalogue…');
-    const nuvem = await netNuvem(dev);
     if (NET.reader) NET.reader.close();
-    NET.reader = await new ForkSwarm.Reader(dev, nuvem, m => log('net: ' + m)).start().catch(e => {
-      if (e.code === 'no_account_key') throw new Error('This phone isn’t added to your Fork network yet. Open Fork Studio on your computer and sign in, then try again in a minute.');
-      throw e;
-    });
+    // Telemovel acabado de juntar: o computador embrulha-lhe a chave quando o ve na presenca; espera-se ate 60 s.
+    for (let i = 0; ; i++) {
+      const nuvem = await netNuvem(dev);
+      try { NET.reader = await new ForkSwarm.Reader(dev, nuvem, m => log('net: ' + m)).start(); break; }
+      catch (e) {
+        if (e.code !== 'no_account_key') throw e;
+        if (i >= 12) throw new Error('This phone isn’t added to your Fork network yet. Open Fork Studio on your computer and sign in, then try again.');
+        if (i === 0) { netMsg('Adding this phone to your Fork network…'); await anuncia(); }
+        await new Promise(r => setTimeout(r, 5000));
+      }
+    }
     if (!NET.reader.hosts.length) throw new Error('No device on the Fork network can be reached from this phone right now.');
     NET.cat = await NET.reader.catalog();
     if (!NET.cat || !NET.cat.entries.length) { netMsg('Nothing shared is on the Fork network yet. Your own projects open from “Your devices”, straight from your computer.'); return; }
