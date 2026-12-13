@@ -29,8 +29,6 @@ button[disabled]{opacity:.6;cursor:default}
 .mac span{font-weight:600;overflow:hidden;text-overflow:ellipsis}.mac button{width:auto;margin:0;padding:8px 14px}
 p.vel{margin:8px 0 0}.vel button{width:auto;margin:0 0 0 8px;padding:6px 12px;font-size:12px}
 button.sec{background:none;color:var(--red);font-weight:500;margin-top:8px;padding:8px}
-.hint{margin-top:16px;padding:12px;border:1px dashed var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
-.hint button{margin-top:8px}
 .note{font-size:13px;color:var(--muted);margin:4px 0 0}
 #net{margin-top:22px;padding-top:6px;border-top:1px solid var(--line)}
 #envio{margin-top:22px;padding-top:6px;border-top:1px solid var(--line)}
@@ -44,6 +42,19 @@ body.mac #macbar{display:flex;position:fixed;top:0;left:0;right:0;height:34px;pa
 body.mac #macbar button{width:auto;margin:0;padding:4px 10px;font-size:12px;background:none;color:var(--red)}
 #macbar-estado{font-size:11px;color:var(--muted);margin:0 8px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.mac #macframe{display:block;position:fixed;top:calc(34px + env(safe-area-inset-top));left:0;right:0;bottom:0;width:100%;height:calc(100% - 34px - env(safe-area-inset-top));border:0;background:#fff}
+#casa{min-height:100dvh;max-width:380px;margin:0 auto;padding:calc(32px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#casa.hidden,#casa .hidden{display:none}
+body.casa main,body.casa #macbar,body.casa #macframe{display:none}
+.marca{display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700}.marca .mark{width:32px;height:32px;margin:0}.marca i{font-style:normal;color:var(--red)}
+#casa h1,#casa .sub{text-align:left}#casa h1{margin:20px 0 12px;font-size:25px}#casa .sub{margin:0 0 18px}
+.tabs{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--line)}
+.tabs button{margin:0;padding:6px;font-size:13px;border-radius:10px;background:none;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--field);color:var(--text)}
+#casa-passos{list-style:none;counter-reset:passo;margin:14px 0 0;padding:6px 16px;background:var(--card);border:1px solid var(--line);border-radius:20px;font-size:15px}
+#casa-passos li{counter-increment:passo;display:flex;gap:12px;align-items:center;margin:14px 0}
+#casa-passos li::before{content:counter(passo);flex:none;width:24px;height:24px;border-radius:50%;background:var(--red);color:var(--red-ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tecla{display:inline-block;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 6px;font-size:13px}
+#casa-fim{margin-top:auto;padding-top:20px}#casa-depois{color:var(--muted)}
 </style><style>:root[data-beta]{--red:#00a36c!important}.beta-pill{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;font:600 12px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;background:#00a36c;color:#fff;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18)}.beta-pill a{color:#fff;margin-left:8px;text-decoration:underline}</style>
 <script>
 // Pre-visualizacao da beta (o verde Jade das builds): ?beta liga, ?beta=0 desliga; fica na sessao deste separador.
@@ -71,13 +82,22 @@ body.mac #macframe{display:block;position:fixed;top:calc(34px + env(safe-area-in
     <button class="sec" id="out">Sign out</button></div>
   <div class="msg" id="st"></div>
   <button class="sec hidden" id="retry">Try again</button>
-  <div class="hint hidden" id="hint"></div>
   <details id="det"><summary>Details</summary><p class="vel">Speed test<br>Download <button id="vel20" type="button">20 MB</button><button id="vel60" type="button">60 MB</button><br>Upload <button id="env20" type="button">20 MB</button><button id="env60" type="button">60 MB</button><br><span id="velr">Speeds over this connection.</span></p><pre id="dbg"></pre><pre id="log"></pre></details>
 </div></main>
+<section id="casa" class="hidden">
+  <div class="marca"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 22a14 14 0 0 0 0 16M50 22a14 14 0 0 1 0 16" stroke="var(--red)" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M24 14v14a8 8 0 0 0 16 0V14M32 36v14" stroke="var(--red)" stroke-width="5" stroke-linecap="round" fill="none"/></svg><span>Fork<i>Studio</i></span></div>
+  <h1>Keep Fork on your Home Screen</h1>
+  <p class="sub">It opens like an app, full screen, and stays signed in.</p>
+  <div class="tabs" role="tablist"><button id="casa-iphone" type="button" role="tab">iPhone</button><button id="casa-android" type="button" role="tab">Android</button></div>
+  <ol id="casa-passos"></ol>
+  <button id="casa-instalar" type="button" class="hidden">Install</button>
+  <div id="casa-fim"><button id="casa-feito" type="button">Done</button><button id="casa-depois" type="button" class="sec">Not now</button></div>
+</section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="swarm.js"></script>
 <script src="upload.js"></script>
 <script src="tunel.js"></script>
+<script src="ecra.js"></script>
 <script>
 const $ = id => document.getElementById(id), log = m => { $('log').textContent += new Date().toLocaleTimeString() + ' ' + m + '\n'; };
 const uuid = () => crypto.randomUUID();
@@ -97,9 +117,9 @@ sb.auth.onAuthStateChange((ev, ses) => { authEv = ev + (ses ? ' (token exp in ' 
 const msg = (t, erro) => { $('st').className = 'msg' + (erro ? ' err' : ''); $('st').textContent = t || ''; };
 const mostra = quem => { $('cfg').classList.toggle('hidden', quem !== 'cfg'); $('app').classList.toggle('hidden', quem !== 'app'); };
 
-// ── PWA: casca offline e dica de instalacao ─────────────────────────────────────────────────────────────
+// ── PWA: casca offline (o convite para o ecra inicial vive em ecra.js) ──────────────────────────────────
 let swErro = '';
-const BUILD = '2026-10-28-tunel';
+const BUILD = '2026-12-12-casa';
 function toastAtualizado() {
   if ($('toast')) return;
   const t = document.createElement('div'); t.id = 'toast';
@@ -113,21 +133,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinhaControlo) toastAtualizado(); });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(e => { swErro = String(e.message || e); log('sw: ' + e); });
 }
-const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-let instalar = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalar = e; dica(); });
-function dica() {
-  if (standalone || ls.get('fork-p2p-hint')) return;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), h = $('hint');
-  if (ios) h.innerHTML = 'Add Fork to your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.<br><button class="sec" id="hint-ok">Got it</button>';
-  else if (instalar) h.innerHTML = 'Install Fork on this phone for one-tap access.<br><button id="hint-in">Install</button><button class="sec" id="hint-ok">Not now</button>';
-  else return;
-  h.classList.remove('hidden');
-  $('hint-ok').onclick = () => { ls.set('fork-p2p-hint', '1'); h.classList.add('hidden'); };
-  if ($('hint-in')) $('hint-in').onclick = async () => { instalar.prompt(); await instalar.userChoice; ls.set('fork-p2p-hint', '1'); h.classList.add('hidden'); };
-}
-dica();
-
 // ── entrar ─────────────────────────────────────────────────────────────────────────────────────────────────
 $('in').onclick = async () => {
   ls.set('fork-p2p-email', $('email').value.trim());
@@ -147,7 +152,7 @@ $('in').onclick = async () => {
   }
   $('pw').value = ''; $('in').disabled = false;
   if (error) { msg(error.message, true); return log('sign-in: ' + error.message); }
-  msg(''); arranca();
+  msg(''); await ForkHome.abre({ guarda: ls }); arranca();
 };
 $('out').onclick = async () => { ls.del('fork-p2p-last'); try { if (NET.reader) NET.reader.close(); NET.reader = null; await ForkSwarm.cache.del('device'); await ForkSwarm.cache.del('cert'); } catch {} $('net-list').innerHTML = ''; if (conn) conn.pc.close(); conn = null; if (channel) await sb.removeChannel(channel); channel = null; await sb.auth.signOut(); mostra('cfg'); msg(''); };
 
@@ -437,6 +442,7 @@ addEventListener('offline', () => msg('You\u2019re offline. Your studio is unrea
     if (r && r.ok && out.access_token) {
       await sb.auth.setSession({ access_token: out.access_token, refresh_token: out.refresh_token });
       if (out.mac) ls.set('fork-p2p-last', out.mac);
+      await ForkHome.abre({ guarda: ls });
     } else msg(r && r.status === 429 ? 'Too many attempts. Try again in a few minutes.' : 'That QR code has expired. Show a new one in the Fork app.', true);
   }
   await arranca();
