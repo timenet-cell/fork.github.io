@@ -76,7 +76,6 @@ pre{font:13px/1.4 var(--mono);background:var(--field);border:1px solid var(--lin
   <div class="card">
     <h1>Download Fork Studio</h1>
     <p class="sub">Beta for macOS and Windows</p>
-    <p class="note" id="notes"></p>
     <div id="files"></div>
     <p class="msg" id="msg" role="status" aria-live="polite">Checking your link…</p>
     <div id="gate" class="hidden">
@@ -134,7 +133,6 @@ async function releases() {
     return erro('Couldn’t load the latest version. Try again in a few minutes.');
   }
   $('msg').textContent = '';
-  $('notes').textContent = String(rel.body || '').split('\n').map(l => l.trim()).find(l => l) || '';
   for (const p of PLATAFORMAS) {
     const a = (rel.assets || []).find(x => x.name === p.ficheiro);
     const ok = !!a && typeof a.browser_download_url === 'string' && a.browser_download_url.startsWith(PREFIXO);
