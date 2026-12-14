@@ -756,7 +756,7 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
 
     <div class="box">
       <div class="tabhead"><h2 style="margin:0">Latest signups</h2><button class="sec" id="csv" type="button">Export CSV</button></div>
-      <div class="scroll"><table><thead><tr><th>Email</th><th>Platforms</th><th>Date</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Email</th><th>Platforms</th><th>Requested</th><th>Email sent</th><th>Opened</th></tr></thead><tbody id="rows"></tbody></table></div>
       <div id="more" class="note"></div>
     </div>
 
@@ -852,7 +852,7 @@ async function carrega() {
   const desde = new Date(); desde.setHours(0, 0, 0, 0); desde.setDate(desde.getDate() - (DIAS - 1));
   const [tot, sig, vis] = await Promise.all([
     sb.from('beta_requests').select('id', { count: 'exact', head: true }),
-    sb.from('beta_requests').select('email, platforms, created_at').order('created_at', { ascending: false }).limit(5000),
+    sb.from('beta_requests').select('email, platforms, created_at, email_sent_at, email_error, first_opened_at, open_count').order('created_at', { ascending: false }).limit(5000),
     sb.from('page_views').select('ts, event, path, referrer_host, utm_source, device, country').gte('ts', desde.toISOString()).order('ts').limit(50000),
   ]);
   const erro = tot.error || sig.error || vis.error;
@@ -1404,11 +1404,19 @@ function mostra(d) {
 
   const ult = d.signups.slice(0, 50);
   $('rows').innerHTML = ult.length ? ult.map(s => `<tr><td class="e">${esc(s.email)}</td><td>${(s.platforms || []).map(p => `<span class="chip">${esc(PLAT[p] || p)}</span>`).join('') || '<span style="color:var(--faint)">—</span>'}</td>` +
-    `<td class="d">${esc(quando(s.created_at))}</td></tr>`).join('')
-    : '<tr><td colspan="3" class="empty">No signups yet.</td></tr>';
+    `<td class="d">${esc(quando(s.created_at))}</td><td${s.email_error ? '' : ' class="d"'}>${esc(BR.enviado(s, quando))}</td><td class="d">${esc(BR.aberto(s, quando))}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">No signups yet.</td></tr>';
   $('more').textContent = d.signups.length > ult.length ? `Showing the latest ${ult.length} of ${nf(d.total)}. Export CSV for all.` : '';
   $('csv').disabled = !d.signups.length;
 }
+
+// BR-PURE-BEGIN (testado por admin/betareq.test.js)
+// o que aconteceu ao pedido da beta (migracao 120): o email (ou o erro do envio) e as aberturas da ligacao
+const BR = {
+  enviado: (s, data) => s.email_error ? 'Failed: ' + s.email_error : s.email_sent_at ? data(s.email_sent_at) : '—',
+  aberto: (s, data) => s.first_opened_at ? data(s.first_opened_at) + ' · ' + s.open_count + '×' : 'Not yet',
+};
+// BR-PURE-END
 
 // data curta: sem o ano quando e o deste ano
 function quando(t) {
