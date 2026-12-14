@@ -52,8 +52,8 @@ for (const [nome, html, visitas] of [['home', home, ['join']], ['download', dl, 
 
 test('both pages require the email: same button and success text, no direct insert, no direct download link', () => {
   for (const h of [home, dl]) {
-    assert.ok(h.includes('>Request the beta</button>'));
-    assert.ok(h.includes('Check your inbox: we’ve sent you the download link.'));
+    assert.ok(h.includes('>Download beta</button>'));
+    assert.ok(h.includes('You will receive the beta on your email.'));
     assert.ok(!h.includes("from('beta_requests')"));
   }
   assert.ok(!home.includes('href="download/"'));
