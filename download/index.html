@@ -38,6 +38,25 @@ a.dl:hover{border-color:var(--red)}
 .dl b{display:block;font:600 16px/1.2 var(--display);color:var(--red)}
 .dl small{display:block;margin-top:4px;color:var(--muted);font-size:13px}
 .dl.off b{color:var(--faint)}
+.hidden{display:none}
+#gate{margin:16px 0;max-width:340px}
+.mail{display:block;width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--text);outline:none}
+.mail:focus{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.go{display:block;width:100%;margin-top:10px;font:600 13px/1 var(--sans);padding:9px 11px;border:0;border-radius:9px;background:var(--red);color:var(--red-ink);cursor:pointer}
+.go[disabled]{opacity:.6;cursor:default}
+.go:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.chips{border:0;margin:9px 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.chips legend{font-size:11px;color:var(--faint);padding:0;margin:0 0 5px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label span{display:inline-block;font:500 11px/1 var(--sans);color:var(--muted);padding:4px 7px;border:1px solid var(--line);border-radius:999px;background:var(--field);cursor:pointer;user-select:none}
+.chips label input:checked+span{border-color:var(--red);color:var(--red-ink);background:var(--red)}
+.chips label input:focus-visible+span{box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 25%,transparent)}
+.done{font-weight:600}
+.done:focus{outline:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+#b-msg{font-size:13px;color:var(--err);margin:6px 0 0}
 .msg{color:var(--muted)}
 .msg.err{color:var(--err)}
 ol{padding-left:22px;margin:0 0 12px}
@@ -59,7 +78,23 @@ pre{font:13px/1.4 var(--mono);background:var(--field);border:1px solid var(--lin
     <p class="sub">Beta for macOS and Windows</p>
     <p class="note" id="notes"></p>
     <div id="files"></div>
-    <p class="msg" id="msg" role="status" aria-live="polite">Checking the latest version…</p>
+    <p class="msg" id="msg" role="status" aria-live="polite">Checking your link…</p>
+    <div id="gate" class="hidden">
+      <p class="sub">The download link comes by email.</p>
+      <form id="f-beta" autocomplete="on" novalidate>
+        <label class="vh" for="b-email">Email</label>
+        <input id="b-email" class="mail" type="email" placeholder="Email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" maxlength="254" required>
+        <fieldset class="chips">
+          <legend>Preferred platform</legend>
+          <label><input type="checkbox" name="plat" value="macos"><span>macOS</span></label>
+          <label><input type="checkbox" name="plat" value="windows"><span>Windows</span></label>
+        </fieldset>
+        <button class="go" id="b-go" type="submit">Request the beta</button>
+        <div class="hp" aria-hidden="true"><label for="b-site">Website</label><input id="b-site" type="text" tabindex="-1" autocomplete="off"></div>
+      </form>
+      <p class="done hidden" id="v-done" tabindex="-1">Check your inbox: we’ve sent you the download link.</p>
+      <div id="b-msg" role="status" aria-live="polite"></div>
+    </div>
 
     <h2>Opening it the first time on macOS</h2>
     <p>macOS asks you to confirm the first time you open Fork Studio. You only do this once.</p>
@@ -74,6 +109,7 @@ pre{font:13px/1.4 var(--mono);background:var(--field);border:1px solid var(--lin
   </div>
 </main>
 <script>
+// Os botões só aparecem com uma ligação pessoal válida (?t=, do email). Sem ela, o formulário que a pede.
 // A página só mostra o que a última release publicada tem: um botão por plataforma,
 // pelo nome exacto do ficheiro. Os outros ficheiros são do updater e não se oferecem.
 // Sem o ficheiro, diz-o; nunca se inventa um link.
@@ -86,7 +122,8 @@ const PLATAFORMAS = [
 const $ = id => document.getElementById(id);
 function tamanho(n) { return n >= 1024 ** 3 ? (n / 1024 ** 3).toFixed(2) + ' GB' : Math.round(n / 1024 ** 2) + ' MB'; }
 function erro(t) { $('msg').className = 'msg err'; $('msg').textContent = t; }
-(async function () {
+async function releases() {
+  $('msg').textContent = 'Checking the latest version…';
   let rel;
   try {
     const r = await fetch('https://api.github.com/repos/' + REPO + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
@@ -108,6 +145,53 @@ function erro(t) { $('msg').className = 'msg err'; $('msg').textContent = t; }
     s.textContent = ok ? 'Build ' + rel.tag_name + ' · ' + tamanho(a.size) + ' · ' + p.info : 'Not published yet for ' + p.nome + '.';
     l.append(t, s); $('files').appendChild(l);
   }
+}
+const FUNCOES = 'https://bxxscrkhcqdxgdhiuuoa.supabase.co/functions/v1/';
+async function pede(nome, corpo) {
+  const r = await fetch(FUNCOES + nome, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+// BETA-BEGIN (o mesmo pedido da home; testado por download/pedido.test.js)
+// Uma so plataforma: escolher a outra troca; tocar na escolhida limpa-a.
+document.querySelectorAll('input[name="plat"]').forEach(c => c.addEventListener('change', () => {
+  if (!c.checked) return;
+  document.querySelectorAll('input[name="plat"]').forEach(o => { if (o !== c) o.checked = false; });
+}));
+function diz(t) { $('b-msg').textContent = t || ''; }
+function feito() {
+  diz('');
+  $('f-beta').classList.add('hidden');
+  $('v-done').classList.remove('hidden');
+  $('v-done').focus();
+}
+$('f-beta').onsubmit = async e => {
+  e.preventDefault();
+  diz('');
+  // isca: so um robo preenche o campo escondido — diz-se que sim e nao se envia nada
+  if ($('b-site').value) return feito();
+  const email = $('b-email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return diz('Type a valid email address.');
+  $('b-go').disabled = true;
+  try {
+    const platforms = [...document.querySelectorAll('input[name="plat"]:checked')].map(c => c.value);
+    if ((await pede('beta_request', { email, platforms, website: '' })).ok !== true) throw new Error('refused');
+    feito();
+  } catch (err) {
+    diz(/fetch|network/i.test(err.message || '') ? 'You seem to be offline. Try again.' : 'Something went wrong. Try again.');
+  } finally { $('b-go').disabled = false; }
+};
+// BETA-END
+(async function () {
+  const t = new URLSearchParams(location.search).get('t') || '';
+  if (/^[0-9a-f]{64}$/.test(t)) {
+    let r;
+    try { r = await pede('beta_download', { t }); }
+    catch (e) { return erro('Couldn’t check your link. Try again in a few minutes.'); }
+    if (r.ok === true) return releases();
+  }
+  $('msg').textContent = '';
+  $('gate').classList.remove('hidden');
 })();
 </script>
 </body>
