@@ -459,27 +459,27 @@
   "updated": "2026-12-10T10:29:18+00:00"
  },
  "control": {
-  "generated_at": "2026-12-11 22:52:02",
-  "build": "A605",
+  "generated_at": "2026-12-14 13:30:21",
+  "build": "A610",
   "tested": {
    "app": "native (apps/fork-native)",
-   "build": "A605",
-   "commit": "88fd3ff5 Nativo: A605 (+1 uncommitted)",
+   "build": "A610",
+   "commit": "018450a2 Nativo: A610 (+1 uncommitted)",
    "repo": "w-nativo6",
-   "feed_staged": "0.605.0",
+   "feed_staged": "0.610.0",
    "packages": [
     {
      "file": "Fork Studio (Windows x86_64).zip",
-     "date": "2026-12-11 19:29",
-     "size_mb": 20.5,
-     "sha256": "1ffbfe4d5977ab44"
+     "date": "2026-12-14 00:55",
+     "size_mb": 21.1,
+     "sha256": "ea62a8a6bfefca2f"
     },
     {
      "file": "Fork Studio (macOS universal).zip",
-     "date": "2026-12-11 19:39",
-     "size_mb": 38.8,
-     "sha256": "f5ee485f71951a50",
-     "version": "0.605.0"
+     "date": "2026-12-14 01:06",
+     "size_mb": 39.4,
+     "sha256": "4420932ecab36443",
+     "version": "0.610.0"
     },
     {
      "file": "Fork Studio Native (Windows x86_64).zip",
@@ -502,21 +502,21 @@
     },
     {
      "file": "Fork Studio Setup (Windows x86_64).exe",
-     "date": "2026-12-11 19:29",
-     "size_mb": 15.4,
-     "sha256": "ed4ae4027a524de4"
+     "date": "2026-12-14 00:56",
+     "size_mb": 15.8,
+     "sha256": "143160a2254d3839"
     },
     {
      "file": "Fork-Studio-Windows-x86_64.tar.gz",
-     "date": "2026-12-11 19:40",
-     "size_mb": 20.5,
-     "sha256": "7b7e1f21ca4db616"
+     "date": "2026-12-14 01:08",
+     "size_mb": 21.1,
+     "sha256": "42a359e5e490e127"
     },
     {
      "file": "Fork-Studio-macOS-universal.tar.gz",
-     "date": "2026-12-11 19:39",
-     "size_mb": 38.8,
-     "sha256": "fcfb477391f7929a"
+     "date": "2026-12-14 01:06",
+     "size_mb": 39.4,
+     "sha256": "9b1b8c4e0ab40d2f"
     }
    ]
   },
@@ -525,7 +525,7 @@
     "n": 1,
     "name": "DATA",
     "status": "RED",
-    "passed": 4,
+    "passed": 3,
     "total": 5
    },
    {
@@ -595,7 +595,7 @@
     "n": 11,
     "name": "DISTRIBUTION STANDARDS",
     "status": "RED",
-    "passed": 12,
+    "passed": 11,
     "total": 14
    },
    {
@@ -609,7 +609,7 @@
     "n": 13,
     "name": "ONLINE PARITY (native vs old app, fake Supabase)",
     "status": "RED",
-    "passed": 9,
+    "passed": 10,
     "total": 13
    }
   ]
@@ -1026,6 +1026,88 @@
     "online.share_remove": "P",
     "online.share_pending": "P",
     "online.share_accept": "F",
+    "online.share_fetch_now": "P",
+    "online.share_set_folder": "P",
+    "online.rtc_get": "P",
+    "online.rtc_set": "F"
+   }
+  },
+  {
+   "date": "2026-12-14 13:30:21",
+   "build": "A610",
+   "commit": "018450a2",
+   "green": 2,
+   "total_blocks": 13,
+   "checks": {
+    "data.live_integrity": "P",
+    "data.restore_rowcounts": "P",
+    "data.startup_no_write": "P",
+    "data.regroup_pairs": "F",
+    "data.cloud_backup": "F",
+    "ui.controls_works": "P",
+    "ui.smoothness": "P",
+    "ui.cold_start": "F",
+    "engine.audio_tests": "P",
+    "engine.native_tests": "F",
+    "engine.soak": "P",
+    "direct.no_turn": "F",
+    "direct.tunnel_e2e": "F",
+    "direct.real_device": "F",
+    "swarm.device_to_device_tests": "P",
+    "swarm.reach_relay_binary": "P",
+    "swarm.path_audit": "P",
+    "swarm.real_two_computers": "F",
+    "acct.signup": "F",
+    "acct.signin": "P",
+    "acct.beta_switch": "P",
+    "cloud.invite": "P",
+    "cloud.inbox": "P",
+    "cloud.tracker": "P",
+    "cloud.error_reports": "F",
+    "money.subscription": "P",
+    "money.purchase": "P",
+    "money.fan_pass": "P",
+    "rights.export_restore_test": "P",
+    "rights.key_exported": "F",
+    "rights.sealed_on": "P",
+    "dist.fresh_install": "P",
+    "dist.windows_package": "P",
+    "dist.update_local_feed": "F",
+    "dist.signed_updater": "P",
+    "dist.feed_published": "P",
+    "dist.site_gate": "P",
+    "std.signing": "P",
+    "std.gatekeeper_clean_user": "F",
+    "std.notarization": "F",
+    "std.legal_published": "P",
+    "std.account_export_delete": "P",
+    "std.personal_data_inventory": "P",
+    "std.licences_list": "P",
+    "std.licences_shipped": "P",
+    "std.licences_compatible": "P",
+    "std.stripe_pages": "P",
+    "std.permissions": "P",
+    "std.reports_scrubbed": "F",
+    "std.reports_in_policy": "P",
+    "std.version_consistent": "P",
+    "sec.1_secrets": "P",
+    "sec.2_supabase": "P",
+    "sec.3_device_keys": "P",
+    "sec.4_crypto": "P",
+    "sec.5_rights": "P",
+    "sec.6_p2p": "P",
+    "sec.7_updater": "P",
+    "sec.8_deps": "P",
+    "sec.9_web_local": "P",
+    "online.project_share": "P",
+    "online.version_register": "P",
+    "online.version_timeline": "P",
+    "online.p2p_fetch": "F",
+    "online.share_invite": "F",
+    "online.share_members": "P",
+    "online.share_remove": "P",
+    "online.share_pending": "P",
+    "online.share_accept": "P",
     "online.share_fetch_now": "P",
     "online.share_set_folder": "P",
     "online.rtc_get": "P",
