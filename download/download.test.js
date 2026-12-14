@@ -46,7 +46,7 @@ test('both platforms: exactly two buttons, updater files are not offered', async
     { tag: 'a', href: BASE + MAC, texto: 'Download for macOS | Build A597 · 34 MB · Intel and Apple silicon' },
     { tag: 'a', href: BASE + WIN, texto: 'Download for Windows | Build A597 · 13 MB · 64-bit installer' }
   ]);
-  assert.equal(p.notes, 'A597 — First line.');
+  assert.equal(p.notes, '', 'the download page never shows the build notes (owner, 14-12)');
   assert.equal(p.msg, '');
 });
 
