@@ -119,6 +119,7 @@ a.go{text-align:center;text-decoration:none;box-sizing:border-box}.sub-dl{margin
 .shot figcaption b{color:var(--red-text);font-weight:600}
 .center{transition:opacity .2s}
 .panel.vendo .center{opacity:0;pointer-events:none}
+.phones{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 18px;justify-content:safe center}.phones img{flex:0 0 auto;width:min(200px,42vw);height:auto;border-radius:22px;border:1px solid var(--line);box-shadow:0 12px 34px rgba(20,40,70,.12);scroll-snap-align:center}
 .inside{width:100%;max-width:1480px;margin:28px auto 64px;scroll-margin-top:12px;padding:0 max(16px,env(safe-area-inset-left))}
 .inside .eyebrow{display:block;text-align:center;font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--red-text)}
 .inside h2{font:700 clamp(28px,3.6vw,44px)/1.05 var(--display);letter-spacing:-.03em;text-align:center;margin:12px 0 6px}
@@ -225,6 +226,7 @@ a.go{text-align:center;text-decoration:none;box-sizing:border-box}.sub-dl{margin
       <img src="img/studio/palette.webp" alt="ForkStudio Palette Creator: a map of every sound, coloured by type" width="1600" height="837" loading="lazy" decoding="async">
       <img src="img/studio/samples.webp" alt="ForkStudio Sample library: packs and sounds with size and use" width="1600" height="837" loading="lazy" decoding="async">
       <img src="img/studio/versions.webp" alt="ForkStudio Versions: the history of a project with branches" width="1600" height="837" loading="lazy" decoding="async">
+      <img src="img/studio/network.webp" alt="ForkStudio Network: shared projects, the Fork Core Room and signals" width="1600" height="837" loading="lazy" decoding="async">
     </div>
     <div class="tabs" role="tablist" aria-label="ForkStudio screens">
       <button role="tab" aria-selected="true" data-t="Your whole library at a glance, with status, renders and size.">Projects<i></i></button>
@@ -233,10 +235,27 @@ a.go{text-align:center;text-decoration:none;box-sizing:border-box}.sub-dl{margin
       <button role="tab" aria-selected="false" data-t="A map of every sound you own. Hover to listen, drag to build a palette.">Palette Creator<i></i></button>
       <button role="tab" aria-selected="false" data-t="Packs and sounds in one place, duplicates merged.">Samples<i></i></button>
       <button role="tab" aria-selected="false" data-t="Every save as a version, with branches and what changed.">Versions<i></i></button>
+      <button role="tab" aria-selected="false" data-t="Share projects, talk in the Fork Core Room and see who joined.">Network<i></i></button>
     </div>
     <p class="legenda" id="legenda" aria-live="polite">Your whole library at a glance, with status, renders and size.</p>
   </div>
 </section>
+
+<section class="inside revela phone" id="phone" aria-labelledby="phone-h">
+  <span class="eyebrow">On your phone</span>
+  <h2 id="phone-h">Fork On Your Phone</h2>
+  <p class="sub">Open forkgate.io/connect on your phone and reach the Fork Studio on your own computer, straight over the Fork network.</p>
+  <div class="phones">
+    <img src="img/mobile/analytics.webp" alt="Fork on the phone: Analytics" width="1206" height="2622" loading="lazy" decoding="async">
+    <img src="img/mobile/network.webp" alt="Fork on the phone: shared projects" width="1206" height="2622" loading="lazy" decoding="async">
+    <img src="img/mobile/room.webp" alt="Fork on the phone: the Fork Core Room" width="1206" height="2622" loading="lazy" decoding="async">
+    <img src="img/mobile/signals.webp" alt="Fork on the phone: signals" width="1206" height="2622" loading="lazy" decoding="async">
+    <img src="img/mobile/projects.webp" alt="Fork on the phone: projects with renders" width="1206" height="2622" loading="lazy" decoding="async">
+    <img src="img/mobile/palette.webp" alt="Fork on the phone: a palette" width="1206" height="2622" loading="lazy" decoding="async">
+    <img src="img/mobile/sounds.webp" alt="Fork on the phone: adding sounds to a palette" width="1206" height="2622" loading="lazy" decoding="async">
+  </div>
+</section>
+
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -349,7 +368,7 @@ function desenha() {
 }
 
 // funcao do ForkStudio -> print do ecra (as que ainda nao tem print ficam com o ultimo)
-const PRINTS = { Projects: 'projects', Versions: 'versions', Library: 'overview', Samples: 'samples', DJ: 'palette', Collab: 'structure' };
+const PRINTS = { Projects: 'projects', Versions: 'versions', Library: 'overview', Samples: 'samples', DJ: 'palette', Collab: 'network' };
 Object.values(PRINTS).forEach(n => { const im = new Image(); im.src = 'img/studio/' + n + '.webp'; });
 function mostraPrint(f) {
   const n = PRINTS[f]; if (!n) return;
@@ -414,10 +433,11 @@ if (!calmo) { net.classList.add('entra'); setTimeout(() => net.classList.remove(
 (function () {
   const sec = document.querySelector('.inside'), pl = document.getElementById('player');
   if (!sec || !pl) return;
+  const secs = [...document.querySelectorAll('.revela')];
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { sec.classList.add('ve'); io.disconnect(); } }), { threshold: .15 });
-    io.observe(sec);
-  } else sec.classList.add('ve');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('ve'); io.unobserve(e.target); } }), { threshold: .15 });
+    secs.forEach(x => io.observe(x));
+  } else secs.forEach(x => x.classList.add('ve'));
   const imgs = [...pl.querySelectorAll('.win img')], tabs = [...pl.querySelectorAll('.tabs button')], leg = document.getElementById('legenda');
   const DUR = 5000;
   pl.style.setProperty('--dur', DUR + 'ms');
