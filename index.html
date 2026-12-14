@@ -68,7 +68,6 @@ html{scroll-behavior:smooth}
 .tag{display:block;font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--red-text);margin:0 0 10px}
 .mail{display:block;width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--text);outline:none}
 .mail:focus{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
-a.go{text-align:center;text-decoration:none;box-sizing:border-box}.sub-dl{margin:8px 0 0;text-align:center;font:500 11px/1.3 var(--sans);color:var(--muted,#6b7280)}
 .go{display:block;width:100%;margin-top:10px;font:600 13px/1 var(--sans);padding:9px 11px;border:0;border-radius:9px;background:var(--red);color:var(--red-ink);cursor:pointer;white-space:nowrap}
 .go[disabled]{opacity:.6;cursor:default}
 .go:focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -202,8 +201,18 @@ a.go{text-align:center;text-decoration:none;box-sizing:border-box}.sub-dl{margin
   <div class="center">
     <div class="node" id="card">
       <span class="tag">Public Beta</span>
-      <a class="go" id="b-dl" href="download/">Download the beta</a>
-      <p class="sub-dl">macOS and Windows</p>
+      <form id="f-beta" autocomplete="on" novalidate>
+        <label class="vh" for="b-email">Email</label>
+        <input id="b-email" class="mail" type="email" placeholder="Email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" maxlength="254" required>
+        <fieldset class="chips">
+          <legend>Preferred platform</legend>
+          <label><input type="checkbox" name="plat" value="macos"><span>macOS</span></label>
+          <label><input type="checkbox" name="plat" value="windows"><span>Windows</span></label>
+        </fieldset>
+        <button class="go" id="b-go" type="submit">Request the beta</button>
+        <div class="hp" aria-hidden="true"><label for="b-site">Website</label><input id="b-site" type="text" tabindex="-1" autocomplete="off"></div>
+      </form>
+      <p class="done hidden" id="v-done" tabindex="-1">Check your inbox: we’ve sent you the download link.</p>
       <div id="b-msg" class="msg" role="status" aria-live="polite"></div>
     </div>
   </div>
@@ -462,25 +471,18 @@ if (!calmo) { net.classList.add('entra'); setTimeout(() => net.classList.remove(
   if (!calmo) agenda(DUR);
 })();
 
-// ── o pedido de convite (beta privada): o email e as plataformas preferidas (opcional) ─────────────────────────────────────────────────────────────────────
-// So insere em `public.beta_requests` (RLS: o anon so insere; um email repetido e aceite em silencio, sem erro).
+// ── o pedido da beta: o email e a plataforma preferida (opcional) ───────────────────────────────────────────────────
+// A Edge Function `beta_request` grava o pedido e manda a ligacao de download por email (o site ja nao insere na tabela).
 const SUPABASE_URL = "https://bxxscrkhcqdxgdhiuuoa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_iHR-1zNUsvPyL1czbALDmA_zCTW8Pd7";  // publishable key: public by design; access is enforced by Supabase row-level security
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 const $ = id => document.getElementById(id);
-const PLATS = ['macos', 'windows', 'linux', 'ios', 'android'];
-// No maximo UM computador e UM telemovel: escolher outro do mesmo grupo troca o anterior; tocar no escolhido limpa-o.
-const GRUPO = { macos: 'desktop', windows: 'desktop', linux: 'desktop', ios: 'mobile', android: 'mobile' };
+// BETA-BEGIN (testado por download/pedido.test.js)
+// Uma so plataforma: escolher a outra troca; tocar na escolhida limpa-a.
 document.querySelectorAll('input[name="plat"]').forEach(c => c.addEventListener('change', () => {
   if (!c.checked) return;
-  document.querySelectorAll('input[name="plat"]').forEach(o => { if (o !== c && GRUPO[o.value] === GRUPO[c.value]) o.checked = false; });
+  document.querySelectorAll('input[name="plat"]').forEach(o => { if (o !== c) o.checked = false; });
 }));
-function plataformas() {
-  const visto = {};
-  return [...document.querySelectorAll('input[name="plat"]:checked')].map(c => c.value)
-    .filter(v => PLATS.includes(v) && !visto[GRUPO[v]] && (visto[GRUPO[v]] = true));
-}
-
 function diz(t) { $('b-msg').textContent = t || ''; }
 function feito() {
   diz('');
@@ -488,6 +490,26 @@ function feito() {
   $('v-done').classList.remove('hidden');
   $('v-done').focus();
 }
+$('f-beta').onsubmit = async e => {
+  e.preventDefault();
+  diz('');
+  // isca: so um robo preenche o campo escondido — diz-se que sim e nao se envia nada
+  if ($('b-site').value) return feito();
+  const email = $('b-email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return diz('Type a valid email address.');
+  $('b-go').disabled = true;
+  visita('join');
+  try {
+    const platforms = [...document.querySelectorAll('input[name="plat"]:checked')].map(c => c.value);
+    const r = await fetch(SUPABASE_URL + '/functions/v1/beta_request', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, platforms, website: '' }) });
+    if (!r.ok || (await r.json()).ok !== true) throw new Error(String(r.status));
+    feito();
+  } catch (err) {
+    diz(/fetch|network/i.test(err.message || '') ? 'You seem to be offline. Try again.' : 'Something went wrong. Try again.');
+  } finally { $('b-go').disabled = false; }
+};
+// BETA-END
 // ── visitas (forkgate.io/admin/): uma linha por pagina e uma por "Join The Beta" ──────────────────────────────────────
 // Sem IP, cookies nem identificadores: o caminho, so o anfitriao de onde veio, os utm_*, telemovel/computador, o pais que a
 // lingua do browser declara (pt-PT -> PT) e o fuso. Robots e browsers automatizados nao contam. Nunca atrasa nem parte
@@ -518,25 +540,6 @@ sb.from('site_content').select('tab, visible, sort, items').then(({ data, error 
   $('card').classList.toggle('hidden', !c.beta);
   desenha();
 }, () => {});
-$('b-dl').onclick = () => visita('join');
-if ($('f-beta')) $('f-beta').onsubmit = async e => {
-  e.preventDefault();
-  diz('');
-  // isca: so um robo preenche o campo escondido — diz-se que sim e nao se envia nada
-  if ($('b-site').value) return feito();
-  const email = $('b-email').value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return diz('Type a valid email address.');
-  $('b-go').disabled = true;
-  visita('join');
-  try {
-    const platforms = plataformas();
-    const { error } = await sb.from('beta_requests').insert({ email, platforms, user_agent: navigator.userAgent.slice(0, 400) });
-    if (error) throw error;
-    feito();
-  } catch (err) {
-    diz(/fetch|network/i.test(err.message || '') ? 'You seem to be offline. Try again.' : 'Something went wrong. Try again.');
-  } finally { $('b-go').disabled = false; }
-};
 </script>
 </body>
 </html>
