@@ -68,6 +68,7 @@ html{scroll-behavior:smooth}
 .tag{display:block;font:600 10.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--red-text);margin:0 0 10px}
 .mail{display:block;width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--text);outline:none}
 .mail:focus{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+a.go{text-align:center;text-decoration:none;box-sizing:border-box}.sub-dl{margin:8px 0 0;text-align:center;font:500 11px/1.3 var(--sans);color:var(--muted,#6b7280)}
 .go{display:block;width:100%;margin-top:10px;font:600 13px/1 var(--sans);padding:9px 11px;border:0;border-radius:9px;background:var(--red);color:var(--red-ink);cursor:pointer;white-space:nowrap}
 .go[disabled]{opacity:.6;cursor:default}
 .go:focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -199,23 +200,9 @@ html{scroll-behavior:smooth}
   <p id="feat" class="feat" aria-live="polite"></p>
   <div class="center">
     <div class="node" id="card">
-      <span class="tag">Private Beta</span>
-      <form id="f-beta" autocomplete="on" novalidate>
-        <label class="vh" for="b-email">Email</label>
-        <input id="b-email" class="mail" type="email" placeholder="Email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" maxlength="254" required>
-        <fieldset class="chips">
-          <legend>Preferred platform</legend>
-          <label><input type="checkbox" name="plat" value="macos"><span>macOS</span></label>
-          <label><input type="checkbox" name="plat" value="windows"><span>Windows</span></label>
-          <label><input type="checkbox" name="plat" value="linux"><span>Linux</span></label>
-          <span class="sep" aria-hidden="true"></span>
-          <label><input type="checkbox" name="plat" value="ios"><span>iOS</span></label>
-          <label><input type="checkbox" name="plat" value="android"><span>Android</span></label>
-        </fieldset>
-        <button class="go" id="b-go" type="submit">Join The Beta</button>
-        <div class="hp" aria-hidden="true"><label for="b-site">Website</label><input id="b-site" type="text" tabindex="-1" autocomplete="off"></div>
-      </form>
-      <p class="done hidden" id="v-done" tabindex="-1">You’re on the list.</p>
+      <span class="tag">Public Beta</span>
+      <a class="go" id="b-dl" href="download/">Download the beta</a>
+      <p class="sub-dl">macOS and Windows</p>
       <div id="b-msg" class="msg" role="status" aria-live="polite"></div>
     </div>
   </div>
@@ -511,7 +498,8 @@ sb.from('site_content').select('tab, visible, sort, items').then(({ data, error 
   $('card').classList.toggle('hidden', !c.beta);
   desenha();
 }, () => {});
-$('f-beta').onsubmit = async e => {
+$('b-dl').onclick = () => visita('join');
+if ($('f-beta')) $('f-beta').onsubmit = async e => {
   e.preventDefault();
   diz('');
   // isca: so um robo preenche o campo escondido — diz-se que sim e nao se envia nada
