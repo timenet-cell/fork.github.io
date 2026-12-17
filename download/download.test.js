@@ -25,16 +25,17 @@ async function pagina(status, json, { query = '?t=' + TOKEN, link = { status: 20
       append(...c) { this.children.push(...c); }, appendChild(c) { this.children.push(c); } };
   };
   const ids = Object.fromEntries(['files', 'msg', 'notes', 'gate', 'f-beta', 'v-done', 'b-msg', 'b-email', 'b-site', 'b-go'].map(i => [i, el(i)]));
-  const pedidos = [], corpos = [];
+  const pedidos = [], corpos = [], opcoes = [];
   const fetch = async (url, o) => {
     pedidos.push(url);
-    if (url === FN) { corpos.push(JSON.parse(o.body)); return { status: link.status, ok: link.status === 200, json: async () => link.body }; }
+    if (url === FN) { opcoes.push(o); corpos.push(JSON.parse(o.body)); return { status: link.status, ok: link.status === 200, json: async () => link.body }; }
     return { status, ok: status === 200, json: async () => json };
   };
   new Function('document', 'fetch', 'location', script)({ getElementById: i => ids[i], createElement: el, querySelectorAll: () => [] }, fetch, { search: query });
   for (let i = 0; i < 5; i++) await new Promise(r => setImmediate(r));
   const botoes = ids.files.children.map(c => ({ tag: c.tag, href: c.href, texto: c.children.map(x => x.textContent).join(' | ') }));
-  return { botoes, msg: ids.msg.textContent, notes: ids.notes.textContent, pedidos, corpos, formulario: !ids.gate.classes.has('hidden') };
+  const clicar = async i => { ids.files.children[i].onclick(); for (let k = 0; k < 3; k++) await new Promise(r => setImmediate(r)); };
+  return { clicar, opcoes, botoes, msg: ids.msg.textContent, notes: ids.notes.textContent, pedidos, corpos, formulario: !ids.gate.classes.has('hidden') };
 }
 
 test('both platforms: exactly two buttons, updater files are not offered', async () => {
@@ -79,4 +80,15 @@ test('link check unavailable: says so, no buttons and no form', async () => {
   const p = await pagina(200, release([asset(MAC, 1)]), { link: { status: 503, body: { ok: false } } });
   assert.deepEqual([p.botoes, p.formulario], [[], false]);
   assert.match(p.msg, /check your link/);
+});
+
+test('clicking a file records the download (platform and build only) without blocking it', async () => {
+  const p = await pagina(200, release([...updater, asset(WIN, 14069774), asset(MAC, 35562504)]));
+  assert.equal(p.corpos.length, 1);                      // so a abertura da pagina
+  await p.clicar(0);
+  await p.clicar(1);
+  assert.deepEqual(p.corpos.slice(1), [
+    { t: TOKEN, event: 'download', platform: 'macos', build: 'A597' },
+    { t: TOKEN, event: 'download', platform: 'windows', build: 'A597' }]);
+  assert(p.opcoes.slice(1).every(o => o.keepalive === true));
 });

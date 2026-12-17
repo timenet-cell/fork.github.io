@@ -115,13 +115,13 @@ pre{font:13px/1.4 var(--mono);background:var(--field);border:1px solid var(--lin
 const REPO = 'timenet-cell/fork-native-releases';
 const PREFIXO = 'https://github.com/' + REPO + '/releases/download/';
 const PLATAFORMAS = [
-  { nome: 'macOS', ficheiro: 'Fork.Studio.macOS.universal.zip', info: 'Intel and Apple silicon' },
-  { nome: 'Windows', ficheiro: 'Fork.Studio.Setup.Windows.x86_64.exe', info: '64-bit installer' }
+  { id: 'macos', nome: 'macOS', ficheiro: 'Fork.Studio.macOS.universal.zip', info: 'Intel and Apple silicon' },
+  { id: 'windows', nome: 'Windows', ficheiro: 'Fork.Studio.Setup.Windows.x86_64.exe', info: '64-bit installer' }
 ];
 const $ = id => document.getElementById(id);
 function tamanho(n) { return n >= 1024 ** 3 ? (n / 1024 ** 3).toFixed(2) + ' GB' : Math.round(n / 1024 ** 2) + ' MB'; }
 function erro(t) { $('msg').className = 'msg err'; $('msg').textContent = t; }
-async function releases() {
+async function releases(token) {
   $('msg').textContent = 'Checking the latest version…';
   let rel;
   try {
@@ -137,12 +137,20 @@ async function releases() {
     const a = (rel.assets || []).find(x => x.name === p.ficheiro);
     const ok = !!a && typeof a.browser_download_url === 'string' && a.browser_download_url.startsWith(PREFIXO);
     const l = document.createElement(ok ? 'a' : 'div'); l.className = ok ? 'dl' : 'dl off';
-    if (ok) l.href = a.browser_download_url;
+    if (ok) { l.href = a.browser_download_url; l.onclick = () => conta(token, p.id, rel.tag_name); }
     const t = document.createElement('b'); t.textContent = ok ? 'Download for ' + p.nome : p.nome;
     const s = document.createElement('small');
     s.textContent = ok ? 'Build ' + rel.tag_name + ' · ' + tamanho(a.size) + ' · ' + p.info : 'Not published yet for ' + p.nome + '.';
     l.append(t, s); $('files').appendChild(l);
   }
+}
+// O clique num ficheiro fica registado (so a plataforma e a build). `keepalive` deixa o pedido acabar mesmo que a
+// descarga leve a pagina; nunca atrasa nem impede a descarga.
+function conta(t, plataforma, build) {
+  try {
+    fetch(FUNCOES + 'beta_download', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ t, event: 'download', platform: plataforma, build }) }).catch(() => {});
+  } catch (e) { /* a descarga segue */ }
 }
 const FUNCOES = 'https://bxxscrkhcqdxgdhiuuoa.supabase.co/functions/v1/';
 async function pede(nome, corpo) {
@@ -186,7 +194,7 @@ $('f-beta').onsubmit = async e => {
     let r;
     try { r = await pede('beta_download', { t }); }
     catch (e) { return erro('Couldn’t check your link. Try again in a few minutes.'); }
-    if (r.ok === true) return releases();
+    if (r.ok === true) return releases(t);
   }
   $('msg').textContent = '';
   $('gate').classList.remove('hidden');
