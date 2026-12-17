@@ -360,19 +360,7 @@ td.ac-acoes{white-space:nowrap}
 .qa-det{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--grid);border-radius:8px;padding:10px;margin:6px 0}
 .qa-act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 @media print{#t-qa,#t-signer{display:none!important}}
-/* ── Survey tab (Fork Protocol survey, migracao 63): bloco autonomo, prefixo sy- ── */
 .sy-note{font-size:12.5px;color:var(--muted);margin:0 0 12px}
-.sy-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
-.sy-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;font-size:13px;margin-bottom:10px}
-.sy-row:last-child{margin-bottom:0}
-.sy-k{overflow-wrap:anywhere}
-.sy-n{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
-.sy-bar{grid-column:1 / -1;height:8px;border-radius:99px;background:var(--grid);overflow:hidden}
-.sy-bar i{display:block;height:100%;min-width:0;background:var(--red);border-radius:99px}
-.sy-tot{font-size:12px;color:var(--faint);margin-top:10px}
-.sy-c{white-space:pre-wrap;overflow-wrap:anywhere;min-width:180px}
-@media (max-width:900px){.sy-bars{grid-template-columns:1fr}}
-@media print{#t-survey{display:none!important}}
 
 /* ── Limpeza visual (27-11): uma so hierarquia, espacos iguais, tokens do site; nada de biblioteca ── */
 main{padding-top:28px}
@@ -390,7 +378,7 @@ main{padding-top:28px}
 .tabs button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
 /* caixas seguidas no mesmo separador: o mesmo espaco; nas grelhas quem manda e o gap */
 [id^="t-"] .box+.box,[id^="t-"] .box+.scroll,#ps>.box+.box{margin-top:12px}
-.grid>.box,.grid3>.box,.nc-grid>.box,.sg-grid>.box,.sy-bars>.box,.mn>.box{margin-top:0!important}
+.grid>.box,.grid3>.box,.nc-grid>.box,.sg-grid>.box,.mn>.box{margin-top:0!important}
 .sg-grid{margin-top:12px}
 #bs .box,#cr .box{margin-bottom:12px}
 /* textos de ajuda: legiveis, sem linhas a toda a largura */
@@ -528,7 +516,6 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
       <button data-tab="t-reports" type="button">Reports</button>
       <button data-tab="t-manual" id="tab-manual" type="button">Manual</button>
       <button data-tab="t-services" id="tab-services" type="button">Services</button>
-      <button data-tab="t-survey" id="tab-survey" type="button">Survey</button>
       <button data-tab="t-netcap" id="tab-netcap" type="button">Network</button>
       <button data-tab="t-accounts" id="tab-accounts" type="button">Accounts</button>
       <button data-tab="t-qa" id="tab-qa" type="button">QA</button>
@@ -637,16 +624,6 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
         </div>
       </section>
     </div>
-    <div id="t-survey" class="hidden">
-      <p class="sy-note">Answers from forkgate.io/protocol. Read through the admin-only <code>protocol_survey_list()</code> function; the table itself can’t be read with the public key.</p>
-      <div id="sy-err" class="msg" role="status" aria-live="polite"></div>
-      <div class="sy-bars" id="sy-bars"></div>
-      <div class="box">
-        <div class="tabhead"><h2 style="margin:0">Responses <small id="sy-count"></small></h2><button class="sec" id="sy-csv" type="button" disabled>Export CSV</button></div>
-        <div class="scroll"><table><thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Space</th><th>Fork Free</th><th>Pro €2.99</th><th>Comment</th></tr></thead><tbody id="sy-rows"></tbody></table></div>
-        <div id="sy-more" class="note"></div>
-      </div>
-    </div>
     <div id="t-accounts" class="hidden">
       <p class="sy-note">Fork accounts and their plan. Free: collaboration, fork and merge, saving versions. Pro (€2.99/month) adds Structure and Chain Preview, the version diff report, auto-render, Loudness, Palette Creator and the Rendering library. Pro+ (€4.99/month) includes everything in Pro. Founder is separate from the plan: an account on any plan can be a Founder, and only an administrator sets it. During the beta every account has every feature; the split starts at the alpha release. Changing a plan here takes effect in Fork Studio within a minute.</p>
       <div id="ac-err" class="msg" role="status" aria-live="polite"></div>
@@ -732,7 +709,7 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
 
     <div class="grid">
       <div class="box">
-        <h2>Views and signups <small>last 30 days</small></h2>
+        <h2>Views and signups <small class="since"></small></h2>
         <div class="legend"><span><i style="background:var(--blue)"></i>Views (left)</span><span><i style="background:var(--red)"></i>Signups (right)</span></div>
         <div id="chart"></div>
       </div>
@@ -743,15 +720,15 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
     </div>
 
     <div class="grid3">
-      <div class="box"><h2>Top referrers <small>views, 30 days</small></h2><div id="refs"></div></div>
-      <div class="box"><h2>Mobile vs desktop <small>views, 30 days</small></h2><div id="devs"></div></div>
-      <div class="box"><h2>Conversion <small>30 days</small></h2><div id="conv"></div></div>
+      <div class="box"><h2>Top referrers <small class="since" data-pre="views, "></small></h2><div id="refs"></div></div>
+      <div class="box"><h2>Mobile vs desktop <small class="since" data-pre="views, "></small></h2><div id="devs"></div></div>
+      <div class="box"><h2>Conversion <small class="since"></small></h2><div id="conv"></div></div>
     </div>
 
     <div class="grid3">
-      <div class="box"><h2>Countries <small>browser language, 30 days</small></h2><div id="countries"></div></div>
-      <div class="box"><h2>Pages <small>views, 30 days</small></h2><div id="pages"></div></div>
-      <div class="box"><h2>Campaigns <small>utm_source, 30 days</small></h2><div id="utms"></div></div>
+      <div class="box"><h2>Countries <small class="since" data-pre="browser language, "></small></h2><div id="countries"></div></div>
+      <div class="box"><h2>Pages <small class="since" data-pre="views, "></small></h2><div id="pages"></div></div>
+      <div class="box"><h2>Campaigns <small class="since" data-pre="utm_source, "></small></h2><div id="utms"></div></div>
     </div>
 
     <div class="box">
@@ -760,11 +737,6 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
       <div id="more" class="note"></div>
     </div>
 
-    <div class="box" style="margin-top:12px">
-      <div class="tabhead"><h2 style="margin:0">Feedback <small id="fb-count"></small></h2></div>
-      <div class="scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Message</th><th>Version</th><th>Email</th></tr></thead><tbody id="fb-rows"></tbody></table></div>
-      <div id="fb-more" class="note"></div>
-    </div>
     </div>
     </div>
     <div class="dash-side">
@@ -793,7 +765,6 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSe
 const $ = id => document.getElementById(id);
 const PLAT = { macos: 'macOS', windows: 'Windows', linux: 'Linux', ios: 'iOS', android: 'Android' };
 const DESKTOP = ['macos', 'windows', 'linux'], MOBILE = ['ios', 'android'];
-const DIAS = 30;
 let dados = null;
 
 function vista(qual) { for (const v of ['v-login', 'v-denied', 'v-dash']) $(v).classList.toggle('hidden', v !== qual); }
@@ -849,11 +820,10 @@ async function entrar() {
 // ── dados ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 async function carrega() {
   $('err').textContent = '';
-  const desde = new Date(); desde.setHours(0, 0, 0, 0); desde.setDate(desde.getDate() - (DIAS - 1));
   const [tot, sig, vis, ppl] = await Promise.all([
     sb.from('beta_requests').select('id', { count: 'exact', head: true }),
     sb.from('beta_requests').select('email, platforms, created_at, email_sent_at, email_error, first_opened_at, open_count').order('created_at', { ascending: false }).limit(5000),
-    sb.from('page_views').select('ts, event, path, referrer_host, utm_source, device, country').gte('ts', desde.toISOString()).order('ts').limit(50000),
+    sb.from('page_views').select('ts, event, path, referrer_host, utm_source, device, country').order('ts').limit(50000),
     sb.rpc('admin_signups'),
   ]);
   const erro = tot.error || sig.error || vis.error;
@@ -861,25 +831,11 @@ async function carrega() {
   // sem a migracao 121 aplicada a lista cai nos pedidos (sem descargas nem contas) e diz-o
   const semRpc = !!ppl.error;
   const people = semRpc ? sig.data.map(s => ({ ...s, requested_at: s.created_at })) : ppl.data;
+  // desde o primeiro registo (o mais antigo entre visitas e pedidos), a meia-noite local
+  const primeiro = [...vis.data.map(v => v.ts), ...sig.data.map(s => s.created_at)].map(x => new Date(x).getTime()).filter(x => x === x);
+  const desde = primeiro.length ? new Date(Math.min(...primeiro)) : new Date();
+  desde.setHours(0, 0, 0, 0);
   mostra({ total: tot.count ?? sig.data.length, signups: sig.data, people, semRpc, views: vis.data, desde });
-  // o feedback vem a parte: sem a migracao 14 aplicada, o resto do painel continua a funcionar
-  const fb = await sb.from('beta_feedback').select('id, created_at, category, message, app, app_version, os_version, page, email, log_excerpt').order('created_at', { ascending: false }).limit(500);
-  feedback(fb.error ? null : fb.data, fb.error);
-}
-const CAT = { bug: 'Bug', idea: 'Idea', other: 'Other' };
-function feedback(lista, erro) {
-  const rows = $('fb-rows');
-  if (erro || !lista) {
-    $('fb-count').textContent = '';
-    rows.innerHTML = '<tr><td colspan="5" class="empty">' + esc('Could not load feedback: ' + (erro ? erro.message : 'no data')) + '</td></tr>';
-    $('fb-more').textContent = ''; return;
-  }
-  $('fb-count').textContent = lista.length ? nf(lista.length) + (lista.length === 500 ? '+' : '') : '';
-  rows.innerHTML = lista.length ? lista.map(f => `<tr><td class="d">${esc(quando(f.created_at))}</td><td><span class="chip">${esc(CAT[f.category] || f.category)}</span></td>` +
-    `<td class="m">${esc(f.message)}${f.log_excerpt ? ' <span class="chip">log attached</span>' : ''}</td>` +
-    `<td class="d">${esc(f.app_version || '—')}</td><td class="fe">${f.email ? esc(f.email) : '<span style="color:var(--faint)">—</span>'}</td></tr>`).join('')
-    : '<tr><td colspan="5" class="empty">No feedback yet.</td></tr>';
-  $('fb-more').textContent = lista.length === 500 ? 'Showing the latest 500.' : '';
 }
 
 // ── definicoes da plataforma (tabela platform_settings; a base decide quem escreve, a pagina nunca) ─────────────
@@ -1108,6 +1064,8 @@ $('rp-status').onchange = denuncias;
 // ── estado do desenvolvimento (admin/status.json; atualizado pelo CEO) ─────────────────────────────────────────────────
 for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => {
   for (const x of document.querySelectorAll('.tabs button')) { x.classList.toggle('on', x === b); $(x.dataset.tab).classList.toggle('hidden', x !== b); }
+  // o Beta control (coluna da direita) nao aparece no Traffic & signups
+  document.querySelector('.dash-side').classList.toggle('hidden', b.dataset.tab === 't-traffic');
   if (b.id === 'tab-manual') manualAbre();
   if (b.id === 'tab-services') servicosAbre();
   else if (location.hash.startsWith('#manual')) history.replaceState(null, '', location.pathname + location.search);
@@ -1368,8 +1326,10 @@ function conta(arr, chave) { const m = new Map(); for (const x of arr) { const k
 function mostra(d) {
   dados = d;
   const hoje = dia(new Date()), seteAtras = new Date(); seteAtras.setHours(0, 0, 0, 0); seteAtras.setDate(seteAtras.getDate() - 6);
-  const views = d.views.filter(v => v.event === 'view'), joins = d.views.filter(v => v.event === 'join');
-  const sig30 = d.signups.filter(s => new Date(s.created_at) >= d.desde);
+  const views = d.views.filter(v => v.event === 'view');
+  const sigTodos = d.signups;
+  const desdeTxt = 'since ' + d.desde.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  for (const s of document.querySelectorAll('#t-traffic .since')) s.textContent = (s.dataset.pre || '') + desdeTxt;
   const k = [
     ['Requests', d.total],
     ['Downloaded', BR.totais(d.people).downloaded],
@@ -1378,11 +1338,11 @@ function mostra(d) {
     ['Signups · 7 days', d.signups.filter(s => new Date(s.created_at) >= seteAtras).length],
     ['Views today', views.filter(v => dia(v.ts) === hoje).length],
     ['Views · 7 days', views.filter(v => new Date(v.ts) >= seteAtras).length],
-    ['Conversion · 30 days', pct(sig30.length, views.length)],
+    ['Conversion · ' + desdeTxt, pct(sigTodos.length, views.length)],
   ];
   $('kpis').innerHTML = k.map(([t, v]) => `<div class="kpi"><b>${typeof v === 'number' ? nf(v) : esc(v)}</b><span>${esc(t)}</span></div>`).join('');
 
-  grafico(d, views, sig30);
+  grafico(d, views, sigTodos);
 
   // plataformas: computador e telemovel em separado; "none" = quem nao escolheu
   const box = $('plats'), parte = (grupo, titulo) => {
@@ -1402,9 +1362,9 @@ function mostra(d) {
   lista($('utms'), conta(views.filter(v => v.utm_source), v => v.utm_source).slice(0, 8), views.length, 'No tagged visits yet.');
 
   $('conv').innerHTML = views.length
-    ? `<div class="big">${pct(sig30.length, views.length)}</div><div class="note">${nf(sig30.length)} signups ÷ ${nf(views.length)} views</div>` +
+    ? `<div class="big">${pct(sigTodos.length, views.length)}</div><div class="note">${nf(sigTodos.length)} signups ÷ ${nf(views.length)} views</div>` +
       `<div class="sub" style="margin-top:14px">Funnel</div><div class="rows">` +
-      [['Views', views.length], ['“Join The Beta” pressed', joins.length], ['Signups', sig30.length]].map(([t, n]) =>
+      [['Views', views.length], ['Signups', sigTodos.length]].map(([t, n]) =>
         `<div class="r"><span class="k">${t}</span><span class="n">${nf(n)}</span><span class="meter"><i style="width:${Math.max(2, 100 * n / views.length)}%"></i></span></div>`).join('') + '</div>'
     : '<div class="empty">No views yet.</div>';
 
@@ -1440,14 +1400,14 @@ function quando(t) {
   const d = new Date(t), mesmoAno = d.getFullYear() === new Date().getFullYear();
   return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', ...(mesmoAno ? {} : { year: 'numeric' }), hour: '2-digit', minute: '2-digit' });
 }
-// grafico de linhas em SVG: visitas e pedidos por dia (dias locais), ultimos 30 dias
+// grafico de linhas em SVG: visitas e pedidos por dia (dias locais), desde o primeiro registo
 function grafico(d, views, sig30) {
   const el = $('chart'), W = Math.max(280, el.clientWidth || 600), H = Math.round(Math.min(260, Math.max(170, W * 0.36)));
-  const dias = []; for (let i = 0; i < DIAS; i++) { const x = new Date(d.desde); x.setDate(x.getDate() + i); dias.push(dia(x)); }
+  const dias = []; const N = Math.max(1, Math.round((new Date(dia(new Date())) - new Date(dia(d.desde))) / 864e5) + 1); for (let i = 0; i < N; i++) { const x = new Date(d.desde); x.setDate(x.getDate() + i); dias.push(dia(x)); }
   const cv = new Map(dias.map(k => [k, 0])), cs = new Map(dias.map(k => [k, 0]));
   for (const v of views) { const k = dia(v.ts); if (cv.has(k)) cv.set(k, cv.get(k) + 1); }
   for (const s of sig30) { const k = dia(s.created_at); if (cs.has(k)) cs.set(k, cs.get(k) + 1); }
-  if (!views.length && !sig30.length) { el.innerHTML = '<div class="empty">No views or signups in the last 30 days.</div>'; return; }
+  if (!views.length && !sig30.length) { el.innerHTML = '<div class="empty">No views or signups yet.</div>'; return; }
   // cada serie com a sua escala: visitas a esquerda, pedidos a direita (a vermelho) — senao os pedidos ficavam rente ao zero
   const L = 34, R = 30, T = 8, B = 22, iw = W - L - R, ih = H - T - B;
   const escala = m => { const passo = m <= 5 ? 1 : Math.ceil(m / 4); return { passo, topo: Math.ceil(Math.max(1, m) / passo) * passo }; };
@@ -1456,13 +1416,13 @@ function grafico(d, views, sig30) {
   const x = i => L + (dias.length === 1 ? iw / 2 : i * iw / (dias.length - 1)), y = n => T + ih - n * ih / topo, y2 = n => T + ih - n * ih / es.topo;
   let g = '';
   for (let n = 0; n <= topo; n += passo) g += `<line class="ax" x1="${L}" x2="${W - R}" y1="${y(n)}" y2="${y(n)}"/><text x="${L - 6}" y="${y(n) + 3.5}" text-anchor="end">${n}</text>`;
-  for (const i of [0, 7, 14, 21, 29]) { const [, m, dd] = dias[i].split('-'); g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === 29 ? 'end' : 'middle'}">${dd}/${m}</text>`; }
+  for (const i of [...new Set([0, 1, 2, 3, 4].map(q => Math.round(q * (dias.length - 1) / 4)))]) { const [, m, dd] = dias[i].split('-'); g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === dias.length - 1 ? 'end' : 'middle'}">${dd}/${m}</text>`; }
   for (let n = 0; n <= es.topo; n += es.passo) g += `<text x="${W - R + 6}" y="${y2(n) + 3.5}" text-anchor="start" style="fill:var(--red)">${n}</text>`;
   const linha = (mapa, cor, w, yy) => `<polyline fill="none" stroke="${cor}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${dias.map((k, i) => x(i).toFixed(1) + ',' + yy(mapa.get(k)).toFixed(1)).join(' ')}"/>`;
   const pontos = dias.map((k, i) => `<g><title>${k}: ${cv.get(k)} views, ${cs.get(k)} signups</title><rect x="${(x(i) - iw / (2 * (dias.length - 1))).toFixed(1)}" y="${T}" width="${(iw / (dias.length - 1)).toFixed(1)}" height="${ih}" fill="transparent"/></g>`).join('');
-  el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Views and signups per day, last 30 days">${g}${linha(cv, 'var(--blue)', 1.6, y)}${linha(cs, 'var(--red)', 2, y2)}${pontos}</svg>`;
+  el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Views and signups per day, since the first record">${g}${linha(cv, 'var(--blue)', 1.6, y)}${linha(cs, 'var(--red)', 2, y2)}${pontos}</svg>`;
 }
-let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => dados && grafico(dados, dados.views.filter(v => v.event === 'view'), dados.signups.filter(s => new Date(s.created_at) >= dados.desde)), 120); });
+let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => dados && grafico(dados, dados.views.filter(v => v.event === 'view'), dados.signups), 120); });
 
 // CSV com todos os pedidos (email, plataformas, data)
 $('csv').onclick = () => {
@@ -1724,81 +1684,6 @@ function mdRender(md, titulo) {
   // sem titulo no ficheiro, usa o do indice
   return (temH1 ? '' : `<h1>${esc(titulo || '')}</h1>`) + out.join('\n');
 }
-
-// ── Survey (Fork Protocol survey, migracao 63): bloco autonomo; le por RPC de admin, a pagina nunca decide quem pode ──
-(() => {
-  const Q = {
-    space_gb:   { title: 'Space to donate to the swarm', order: [10, 20, 30, 40], label: v => v + ' GB' },
-    free_offer: { title: 'Is Fork Free a good offer?', order: ['yes', 'doubts', 'barrier'],
-                  names: { yes: 'Yes, it makes total sense', doubts: 'I have doubts', barrier: 'No, it’s a barrier' } },
-    pro_price:  { title: 'Is €2.99/month a good price for Pro?', order: ['great', 'fair', 'expensive'],
-                  names: { great: 'Yes, great price', fair: 'Fair price', expensive: 'Too expensive' } },
-  };
-  const nome = (k, v) => Q[k].label ? Q[k].label(v) : (Q[k].names[v] || String(v));
-  const SHOWN = 200;
-  let lista = null, carregando = false;
-
-  const raiz = document.getElementById('t-survey'), el = id => document.getElementById(id);
-  const aberta = () => !raiz.classList.contains('hidden');
-  const esc2 = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
-  function barras() {
-    const n = lista.length;
-    el('sy-bars').innerHTML = Object.keys(Q).map(k => {
-      const cont = {}; for (const r of lista) cont[r[k]] = (cont[r[k]] || 0) + 1;
-      const max = Math.max(1, ...Q[k].order.map(v => cont[v] || 0));
-      const rows = Q[k].order.map(v => {
-        const c = cont[v] || 0;
-        return `<div class="sy-row"><span class="sy-k">${esc2(nome(k, v))}</span><span class="sy-n">${c} · ${n ? Math.round(100 * c / n) : 0}%</span>` +
-               `<span class="sy-bar" role="img" aria-label="${esc2(nome(k, v))}: ${c} of ${n}"><i style="width:${(100 * c / max).toFixed(1)}%"></i></span></div>`;
-      }).join('');
-      return `<div class="box"><h2>${esc2(Q[k].title)}</h2>${rows}<div class="sy-tot">${n} ${n === 1 ? 'response' : 'responses'}</div></div>`;
-    }).join('');
-  }
-  function tabela() {
-    el('sy-count').textContent = lista.length ? '(' + lista.length + ')' : '';
-    el('sy-csv').disabled = !lista.length;
-    el('sy-rows').innerHTML = lista.length ? lista.slice(0, SHOWN).map(r =>
-      `<tr><td class="d">${esc2(new Date(r.created_at).toLocaleString())}</td><td>${esc2(r.name)}</td><td class="e">${esc2(r.email)}</td>` +
-      `<td>${esc2(nome('space_gb', r.space_gb))}</td><td>${esc2(nome('free_offer', r.free_offer))}</td><td>${esc2(nome('pro_price', r.pro_price))}</td>` +
-      `<td class="sy-c">${esc2(r.comments || '')}</td></tr>`).join('')
-      : '<tr><td colspan="7" class="empty">No responses yet.</td></tr>';
-    el('sy-more').textContent = lista.length > SHOWN ? `Showing the latest ${SHOWN} of ${lista.length}. Export CSV has them all.` : '';
-  }
-  async function carrega() {
-    if (carregando) return;
-    carregando = true; el('sy-err').textContent = '';
-    try {
-      const { data, error } = await sb.rpc('protocol_survey_list');
-      if (error) {
-        const falta = error.code === 'PGRST202' || /could not find the function/i.test(error.message || '');
-        throw new Error(falta ? 'The survey function isn’t in the database yet (run supabase db push, migration 63).' : 'Could not load the survey: ' + (error.message || 'error'));
-      }
-      lista = Array.isArray(data) ? data : [];
-      barras(); tabela();
-    } catch (e) {
-      lista = null; el('sy-bars').innerHTML = ''; el('sy-rows').innerHTML = ''; el('sy-count').textContent = ''; el('sy-more').textContent = ''; el('sy-csv').disabled = true;
-      el('sy-err').textContent = e.message || 'Could not load the survey.';
-    } finally { carregando = false; }
-  }
-  function limpa() {
-    lista = null; el('sy-bars').innerHTML = ''; el('sy-rows').innerHTML = ''; el('sy-count').textContent = ''; el('sy-more').textContent = ''; el('sy-err').textContent = ''; el('sy-csv').disabled = true;
-  }
-
-  el('tab-survey').addEventListener('click', () => { if (lista === null) carrega(); });
-  document.getElementById('refresh').addEventListener('click', () => { if (aberta()) carrega(); else lista = null; });
-  el('sy-csv').onclick = () => {
-    if (!lista || !lista.length) return;
-    // aspas dobradas; celulas que comecam por = + - @ levam um apostrofo (nao correm como formula no Excel)
-    const q = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-    const cols = ['created_at', 'name', 'email', 'space_gb', 'free_offer', 'pro_price', 'comments'];
-    const linhas = [cols.join(',')].concat(lista.map(r => cols.map(c => q(r[c])).join(',')));
-    const url = URL.createObjectURL(new Blob([linhas.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'fork-protocol-survey-' + dia(new Date()) + '.csv';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') limpa(); });
-})();
 
 // ── Network capacity (migracoes 64, 65 e 105): numeros reais (admin_network_capacity), definicoes (platform_settings) e simulador ──
 // NC-PURE-BEGIN (testado em admin/netcap.test.js)
