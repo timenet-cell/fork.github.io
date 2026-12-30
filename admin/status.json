@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T20:18:12+00:00",
+ "updated": "2026-12-30T20:21:49+00:00",
  "installed": {
   "Fork Studio": "655",
   "Fork Music": "655",
@@ -657,5 +657,242 @@
    "Fork Network": 5,
    "Fork Manager": 1
   }
- }
+ },
+ "control": {
+  "build": "D657",
+  "commit": "059c79e1",
+  "running": true,
+  "generated_at": "2026-12-30T20:14:38",
+  "blocks": [
+   {
+    "name": "Code and structure",
+    "passed": 4,
+    "total": 5,
+    "checks": [
+     [
+      "One shared window",
+      "P"
+     ],
+     [
+      "Each app in its folder",
+      "P"
+     ],
+     [
+      "Types",
+      "P"
+     ],
+     [
+      "Web parts build",
+      "P"
+     ],
+     [
+      "Rust code compiles",
+      "R"
+     ]
+    ],
+    "status": "RUNNING"
+   },
+   {
+    "name": "Fork Labels",
+    "passed": 0,
+    "total": 1,
+    "checks": [
+     [
+      "Pages and forms",
+      "N"
+     ]
+    ],
+    "status": "WAITING"
+   },
+   {
+    "name": "Fork Manager",
+    "passed": 0,
+    "total": 1,
+    "checks": [
+     [
+      "Pages and forms",
+      "N"
+     ]
+    ],
+    "status": "WAITING"
+   },
+   {
+    "name": "Fork Events",
+    "passed": 0,
+    "total": 1,
+    "checks": [
+     [
+      "Pages and forms",
+      "N"
+     ]
+    ],
+    "status": "WAITING"
+   },
+   {
+    "name": "Network and seed",
+    "passed": 0,
+    "total": 4,
+    "checks": [
+     [
+      "Seed between real processes",
+      "N"
+     ],
+     [
+      "Seed gate",
+      "N"
+     ],
+     [
+      "Swarm in the release build",
+      "N"
+     ],
+     [
+      "Forty computers together",
+      "N"
+     ]
+    ],
+    "status": "WAITING"
+   },
+   {
+    "name": "Labels, Manager and Events installed",
+    "passed": 0,
+    "total": 1,
+    "checks": [
+     [
+      "Installed on the development computer",
+      "N"
+     ]
+    ],
+    "status": "WAITING"
+   },
+   {
+    "name": "Fork Studio",
+    "passed": 0,
+    "total": 5,
+    "checks": [
+     [
+      "Nothing lost since the last build",
+      "N"
+     ],
+     [
+      "Comparison verified",
+      "N"
+     ],
+     [
+      "Windows code compiles",
+      "N"
+     ],
+     [
+      "Integration tests",
+      "N"
+     ],
+     [
+      "Unit tests",
+      "N"
+     ]
+    ],
+    "status": "WAITING"
+   },
+   {
+    "name": "Fork Music",
+    "passed": 0,
+    "total": 4,
+    "checks": [
+     [
+      "Nothing lost since the last build",
+      "N"
+     ],
+     [
+      "Comparison verified",
+      "N"
+     ],
+     [
+      "Pages and forms",
+      "N"
+     ],
+     [
+      "Windows code compiles",
+      "N"
+     ]
+    ],
+    "status": "WAITING"
+   },
+   {
+    "name": "Whole project",
+    "passed": 0,
+    "total": 2,
+    "checks": [
+     [
+      "All shared Rust tests",
+      "N"
+     ],
+     [
+      "All web and server tests",
+      "N"
+     ]
+    ],
+    "status": "WAITING"
+   }
+  ]
+ },
+ "control_history": [
+  {
+   "build": "D657",
+   "commit": "f5411806",
+   "date": "2026-12-30T18:59:19",
+   "green": 1,
+   "total_blocks": 9,
+   "checks": {
+    "One shared window · Code and structure": "P",
+    "Each app in its folder · Code and structure": "P",
+    "Types · Code and structure": "P",
+    "Web parts build · Code and structure": "P",
+    "Rust code compiles · Code and structure": "P",
+    "Nothing lost since the last build · Fork Studio": "N",
+    "Comparison verified · Fork Studio": "F"
+   }
+  },
+  {
+   "build": "D657",
+   "commit": "e85c21cc",
+   "date": "2026-12-30T19:26:59",
+   "green": 1,
+   "total_blocks": 9,
+   "checks": {
+    "One shared window · Code and structure": "P",
+    "Each app in its folder · Code and structure": "P",
+    "Types · Code and structure": "P",
+    "Web parts build · Code and structure": "P",
+    "Rust code compiles · Code and structure": "P",
+    "Nothing lost since the last build · Fork Studio": "P",
+    "Comparison verified · Fork Studio": "P"
+   }
+  },
+  {
+   "build": "D657",
+   "commit": "c0df8ae0",
+   "date": "2026-12-30T19:59:59",
+   "green": 1,
+   "total_blocks": 9,
+   "checks": {
+    "One shared window · Code and structure": "P",
+    "Each app in its folder · Code and structure": "P",
+    "Types · Code and structure": "P",
+    "Web parts build · Code and structure": "P",
+    "Rust code compiles · Code and structure": "P"
+   }
+  },
+  {
+   "build": "D657",
+   "commit": "059c79e1",
+   "date": "2026-12-30T20:14:38",
+   "green": 0,
+   "total_blocks": 9,
+   "checks": {
+    "One shared window · Code and structure": "P",
+    "Each app in its folder · Code and structure": "P",
+    "Types · Code and structure": "P",
+    "Web parts build · Code and structure": "P"
+   }
+  }
+ ]
 }
