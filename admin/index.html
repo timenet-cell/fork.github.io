@@ -1146,7 +1146,7 @@ for (const b of document.querySelectorAll('.ar-seg button')) b.addEventListener(
 });
 $('ar-q').addEventListener('input', arTabela);
 
-const ST_APPS = ['Fork Studio', 'Fork Music', 'Fork Network', 'Fork Labels', 'Platform', 'Fork Manager', 'Your computers'];
+const ST_APPS = ['Fork Studio', 'Fork Music', 'Fork Labels', 'Fork Manager', 'Fork Events', 'Fork Network', 'Platform'];
 let stData = null, stApp = 'All';
 function stLinha(x) {
   return `<div class="row"><div class="hd"><span class="nm">${x.prio === 1 ? '<span class="pri">Top priority</span>' : ''}${esc(x.t)}</span><span class="pc">${Math.max(0, Math.min(100, x.p))}%</span></div>` +
@@ -1169,6 +1169,7 @@ function stDesenha() {
   const nomes = { beta: 'Beta', beta2: 'Beta V2', alpha: 'Alpha', owner: 'Your disks and photos (not product)' };
   const secao = ph => {
     const arq = StPhase.archived(stData.archived_done, ph, stApp);
+    if (!fases[ph].length && !arq) return '';
     const pr = StPhase.progress(fases[ph], arq);
     const media = fases[ph].length + arq ? Math.round((fases[ph].reduce((n, x) => n + Math.max(0, Math.min(100, x.p)), 0) + arq * 100) / (fases[ph].length + arq)) : 0;
     const quem = stApp === 'All' ? 'all apps' : stApp;
@@ -1181,7 +1182,7 @@ function stDesenha() {
       `<span class="bar" style="margin-bottom:8px"><i class="${pr.total && pr.done === pr.total ? 'ok' : ''}" style="width:${Math.max(2, pr.pct)}%"></i></span>` +
       `<div class="sub" style="margin-bottom:6px">${quem}: ${pr.done} of ${pr.total} ${nomes[ph]} tasks finished · ${media}% of the work done (average of the tasks)</div>` + (corpo || '<div class="sub">No tasks.</div>') + '</section>';
   };
-  $('st').innerHTML = stModulos() + StPhase.PHASES.map(secao).join('');
+  $('st').innerHTML = StPhase.PHASES.map(secao).join('');
 }
 // Os modulos de cada app vêm do architecture.json (a mesma fonte do separador Architecture) e reagem ao filtro.
 const ST_VISTA = { 'All': 'overview', 'Fork Studio': 'studio', 'Fork Music': 'music', 'Platform': 'services' };
@@ -1308,7 +1309,7 @@ async function estado() {
     const r = await fetch('status.json?v=' + Date.now(), { cache: 'no-store' });
     stData = await r.json();
     bcDesenha(stData.control, stData.control_history); bcHistorico(stData.control_history); bkDesenha(stData.backup);
-    $('st-upd').textContent = 'Updated ' + new Date(stData.updated).toLocaleString();
+    $('st-upd').textContent = 'Updated ' + new Date(stData.updated).toLocaleString() + (stData.installed ? ' · DEV build ' + [...new Set(Object.values(stData.installed))].join(', ') : '');
     stDesenha();
   } catch (e) { $('st-err').textContent = 'Could not load the status: ' + e.message; }
 }
