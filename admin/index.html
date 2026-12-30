@@ -802,7 +802,14 @@ $('f-in').onsubmit = async e => {
     $('msg').textContent = err.message === 'Invalid login credentials' ? 'Username or password is incorrect.' : (err.message || 'Could not sign in.');
   } finally { $('go').disabled = false; }
 };
-async function sair() { await sb.auth.signOut(); dados = null; manualReset(true); servicosReset(true); vista('v-login'); }
+// ao sair nao fica nada do admin na pagina
+function privadoLimpa() {
+  stData = null; stArq = null; arData = null; arSvg = {};
+  for (const k of Object.keys(arUrls)) { URL.revokeObjectURL(arUrls[k]); delete arUrls[k]; }
+  for (const id of ['st', 'st-seg', 'st-upd', 'bc-grid', 'bc-bk', 'bc-tested', 'bc-hist', 'bc-n', 'bc-sub', 'ar-stage', 'ar-rows', 'ar-svc']) if ($(id)) $(id).innerHTML = '';
+  $('bc').hidden = true;
+}
+async function sair() { await sb.auth.signOut(); dados = null; manualReset(true); servicosReset(true); privadoLimpa(); vista('v-login'); }
 $('out').onclick = sair; $('out2').onclick = sair;
 
 async function entrar() {
@@ -1064,7 +1071,7 @@ function revisao(i, btn) {
 $('rp-rows').onclick = e => { const b = e.target.closest('button[data-rp]'); if (b) revisao(+b.dataset.rp, b); };
 $('rp-status').onchange = denuncias;
 
-// ── estado do desenvolvimento (admin/status.json; atualizado pelo CEO) ─────────────────────────────────────────────────
+// ── estado do desenvolvimento (status.json no balde privado; so admins leem) ─────────────────────────────────────────────────
 for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => {
   for (const x of document.querySelectorAll('.tabs button')) { x.classList.toggle('on', x === b); $(x.dataset.tab).classList.toggle('hidden', x !== b); }
   // o Beta control (coluna da direita) nao aparece no Traffic & signups
@@ -1075,8 +1082,8 @@ for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => {
   if (b.dataset.tab === 't-arch') arAbre();
 };
 
-// ── arquitetura (admin/architecture.json + admin/arch-*.svg) ─────────────────────────────────────────────────────────
-let arData = null, arView = 'overview', arLoading = false;
+// ── arquitetura (architecture.json + diagrams.json no balde privado) ─────────────────────────────────────────────────────────
+let arData = null, arSvg = {}, arView = 'overview', arLoading = false;
 const AR_STATUS = { built: 'Built', building: 'Building', planned: 'Planned', alpha: 'After the beta', live: 'Live', postponed: 'Postponed', 'not-used': 'Not used' };
 const AR_LABEL = { overview: 'Overview', studio: 'Fork Studio', music: 'Fork Music', services: 'External services' };
 const AR_LEGEND = '<b>Built</b> shipped · <b>Building</b> in progress · <b>Planned</b> not started · <b>After the beta</b> held until the beta ships.';
@@ -1098,20 +1105,20 @@ async function arAbre() {
   arLoading = true; $('ar-err').textContent = '';
   $('ar-stage').innerHTML = '<div class="empty">Loading architecture…</div>';
   try {
-    const r = await fetch('architecture.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    arData = await r.json();
+    [arData, arSvg] = (await Promise.all(['architecture.json', 'diagrams.json'].map(mnLe))).map(t => JSON.parse(t));
     arDesenha();
   } catch (e) {
     $('ar-err').textContent = 'Could not load the architecture: ' + e.message;
     $('ar-stage').innerHTML = '<div class="empty">No diagram.</div>';
   } finally { arLoading = false; }
 }
+const arUrls = {};
+function arUrl(v) { return arUrls[v] ||= URL.createObjectURL(new Blob([arSvg[v] || ''], { type: 'image/svg+xml' })); }
 function arDesenha() {
   if (!arData) return;
   const view = arData.views[arView];
   const label = view ? view.title : (AR_LABEL[arView] || arView);
-  $('ar-stage').innerHTML = '<a href="arch-' + esc(arView) + '.svg" target="_blank" rel="noopener" aria-label="Open the ' + esc(label) + ' diagram full size"><img src="arch-' + esc(arView) + '.svg" alt="' + esc(label) + ' architecture diagram" loading="lazy"></a>';
+  $('ar-stage').innerHTML = '<a href="' + arUrl(arView) + '" target="_blank" rel="noopener" aria-label="Open the ' + esc(label) + ' diagram full size"><img src="' + arUrl(arView) + '" alt="' + esc(label) + ' architecture diagram" loading="lazy"></a>';
   for (const b of document.querySelectorAll('.ar-seg button')) {
     const on = b.dataset.ar === arView;
     b.classList.toggle('on', on);
@@ -1286,10 +1293,10 @@ setInterval(nvRele, 60000);
 document.addEventListener('visibilitychange', nvRele); window.addEventListener('focus', nvRele); window.addEventListener('pageshow', nvRele);
 async function estado() {
   $('st-err').textContent = '';
-  if (!stArq) fetch('architecture.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => { stArq = j; stDesenha(); }).catch(() => {});
+  if (!stArq) mnLe('architecture.json').then(t => { const j = JSON.parse(t); stArq = j; stDesenha(); }).catch(() => {});
   try {
-    const r = await fetch('status.json?v=' + Date.now(), { cache: 'no-store' });
-    stData = await r.json();
+    // o ficheiro troca-se apagando e carregando: se calhar nesse instante, tenta outra vez
+    stData = JSON.parse(await mnLe('status.json').catch(() => new Promise(r => setTimeout(r, 4000)).then(() => mnLe('status.json'))));
     bcDesenha(stData.control, stData.control_history); bcHistorico(stData.control_history); bkDesenha(stData.backup);
     $('st-upd').textContent = 'Updated ' + new Date(stData.updated).toLocaleString() + (stData.installed ? ' · DEV build ' + [...new Set(Object.values(stData.installed))].join(', ') : '');
     stDesenha();
@@ -1902,7 +1909,7 @@ const SD = (() => {
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { lista = null; abertos.clear(); el('sd-rows').innerHTML = ''; el('sd-count').textContent = ''; } });
 })();
 
-sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') vista('v-login'); });
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { privadoLimpa(); vista('v-login'); } });
 entrar();
 
 // ── Accounts (migracoes 66 e 107): as contas Fork, o plano (admin_set_plan) e, a parte, o Founder (admin_set_founder) ──

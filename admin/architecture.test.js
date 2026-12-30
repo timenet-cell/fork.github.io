@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const gen = require('./architecture_gen.js');
 
 const dir = __dirname;
-const data = JSON.parse(fs.readFileSync(path.join(dir, 'architecture.json'), 'utf8'));
+const DADOS = process.env.ADMIN_DADOS; if (!DADOS) throw new Error('ADMIN_DADOS: the private data folder is required');
+const data = JSON.parse(fs.readFileSync(path.join(DADOS, 'architecture.json'), 'utf8'));
 const VIEWS = ['overview', 'studio', 'music', 'services'];
 const STATUS = new Set(['built', 'building', 'planned', 'alpha', 'live', 'postponed', 'not-used']);
 const SERVICE_STATUS = new Set(['live', 'planned', 'postponed', 'not-used']);
@@ -176,7 +177,9 @@ for (const v of VIEWS) {
 // ── the admin page uses the new files ────────────────────────────────────────────────────────────────────────────────
 const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 assert.ok(html.includes('architecture.json'), 'admin page must load architecture.json');
-assert.ok(html.includes("arch-' + esc(arView) + '.svg"), 'admin page must switch between the three SVGs');
+assert.ok(html.includes("<img src=\"' + arUrl(arView)") && html.includes("'diagrams.json'"), 'admin page must switch between the SVGs, read from the private space');
+const priv = JSON.parse(fs.readFileSync(path.join(DADOS, 'diagrams.json'), 'utf8'));
+for (const v of VIEWS) assert.equal(priv[v], fs.readFileSync(gen.OUT[v], 'utf8'), v + ': diagrams.json is not the generated diagram');
 assert.ok(html.includes('id="ar-stage"') && html.includes('id="ar-q"') && html.includes('id="ar-rows"'), 'admin page needs diagram, search and table');
 assert.ok(html.includes('data-ar="services"') && html.includes('id="ar-svc"'), 'admin page needs the External services tab and list');
 for (const k of ['cost', 'account', 'secrets', 'used_by', 'limits']) assert.ok(html.includes('n.' + k), `admin page must show ${k} of a service`);

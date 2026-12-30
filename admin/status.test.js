@@ -3,12 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const P = require('./phase.js');
-const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'status.json'), 'utf8'));
+const DADOS = process.env.ADMIN_DADOS; if (!DADOS) throw new Error('ADMIN_DADOS: the private data folder is required');
+const data = JSON.parse(fs.readFileSync(path.join(DADOS, 'status.json'), 'utf8'));
 
 test('every task has a known phase, and no "after beta" labels remain', () => {
   for (const t of data.tasks) assert.ok(P.PHASES.includes(t.phase), `${t.t}: phase`);
   for (const f of ['status.json', 'architecture.json']) {
-    assert.doesNotMatch(fs.readFileSync(path.join(__dirname, f), 'utf8'), /after[ -]?beta|post-beta/i, f);
+    assert.doesNotMatch(fs.readFileSync(path.join(DADOS, f), 'utf8'), /after[ -]?beta|post-beta/i, f);
   }
 });
 

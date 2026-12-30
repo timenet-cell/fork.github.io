@@ -7,12 +7,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const DATA = path.join(__dirname, 'architecture.json');
+const DADOS = process.env.ADMIN_DADOS; if (!DADOS) throw new Error('ADMIN_DADOS: the private data folder is required');
+const DATA = path.join(DADOS, 'architecture.json');
 const OUT = {
-  overview: path.join(__dirname, 'arch-overview.svg'),
-  studio: path.join(__dirname, 'arch-studio.svg'),
-  music: path.join(__dirname, 'arch-music.svg'),
-  services: path.join(__dirname, 'arch-services.svg'),
+  overview: path.join(DADOS, 'arch-overview.svg'),
+  studio: path.join(DADOS, 'arch-studio.svg'),
+  music: path.join(DADOS, 'arch-music.svg'),
+  services: path.join(DADOS, 'arch-services.svg'),
 };
 
 const W = 1200;
