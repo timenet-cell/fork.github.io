@@ -8,26 +8,25 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Fork Admin</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23EEF3F8'/%3E%3Cpath d='M24 14v14a8 8 0 0 0 16 0V14M32 36v16' stroke='%2300a36c' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23EEF3F8'/%3E%3Cpath d='M24 14v14a8 8 0 0 0 16 0V14M32 36v16' stroke='%230A6CFF' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#EEF3F8;--card:#F8FAFC;--text:#141A22;--muted:#5B6675;--faint:#8A96A5;--line:#DCE4EC;--grid:#DCE5EE;
-  --red:#00a36c;--red-ink:#fff;--field:#fff;--err:#b3261e;--blue:#5B6675;--pos:#1E8E3E;--neg:#C5221F;--promo:#1A73E8;
+  --bg:#F2F2F2;--card:#fff;--text:#141414;--muted:#6E6E73;--faint:#8E8E93;--line:#E9E9EB;--grid:#E9E9EB;
+  --red:#0A6CFF;--red-ink:#fff;--field:#fff;--err:#b3261e;--blue:#5B6675;--pos:#1E8E3E;--neg:#C5221F;--promo:#1A73E8;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
   --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
 }
 /* Night mode: escolha guardada neste browser; sem escolha segue o sistema */
 :root[data-theme="dark"]{
-  --bg:#0F141A;--card:#161D25;--text:#E8EEF5;--muted:#9AA6B4;--faint:#6E7A88;--line:#26303B;--grid:#1F2832;
-  --field:#0F141A;--err:#ff6b62;--blue:#9AA6B4;--pos:#5BD27A;--neg:#FF6B62;--promo:#6EA8FF;color-scheme:dark;
+  --bg:#121212;--card:#1C1C1C;--text:#F2F2F2;--muted:#98989D;--faint:#77777C;--line:#2C2C2E;--grid:#2C2C2E;--red:#2F8CFF;
+  --field:#121212;--err:#ff6b62;--blue:#9AA6B4;--pos:#5BD27A;--neg:#FF6B62;--promo:#6EA8FF;color-scheme:dark;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0F141A;--card:#161D25;--text:#E8EEF5;--muted:#9AA6B4;--faint:#6E7A88;--line:#26303B;--grid:#1F2832;
-  --field:#0F141A;--err:#ff6b62;--blue:#9AA6B4;--pos:#5BD27A;--neg:#FF6B62;--promo:#6EA8FF;color-scheme:dark;
+  --bg:#121212;--card:#1C1C1C;--text:#F2F2F2;--muted:#98989D;--faint:#77777C;--line:#2C2C2E;--grid:#2C2C2E;--red:#2F8CFF;
+  --field:#121212;--err:#ff6b62;--blue:#9AA6B4;--pos:#5BD27A;--neg:#FF6B62;--promo:#6EA8FF;color-scheme:dark;
 }}
 .tema-linha{display:inline-flex;gap:4px;align-items:center}
-:root[data-accent="forest"]{--red:#1f8a5b}
 .tema-modo{font:600 12px/1 var(--sans);padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
 .tema-modo:hover{color:var(--text)}
 .tema-modo.on{background:var(--red);border-color:var(--red);color:var(--red-ink)}
@@ -65,65 +64,12 @@ input:focus{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(-
 .grid{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
-.nv-conv{margin:0 0 14px}
 /* Beta control: so o nome e verde/vermelho; o resto fica atras de um chevron por linha (fechado por omissao) */
-.bc{margin:0 0 14px}
 /* Beta control num cartao a direita; o conteudo (separadores) fica a esquerda. Ecra estreito: o cartao vai para baixo */
 main:has(.dash){max-width:1480px}
-.dash{display:flex;gap:16px;align-items:flex-start}
-.dash-main{flex:1;min-width:0}
-.dash-side{flex:none;width:320px;display:flex;flex-direction:column;gap:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
-.dash-side>.box{margin:0}
-.dash-main .tabs{flex-wrap:wrap;overflow-x:visible}
-.dash-side .bc-grid{grid-template-columns:minmax(0,1fr);gap:5px}
-.dash-side .bc-grid+.bc-grid{margin-top:5px}
-.dash-side .bc-top{margin-bottom:10px}
-.dash-side .bc-b summary{padding:6px 10px;font-size:12px}
-.dash-side .bc-det{padding:0 10px 8px 28px}
-.dash-side .nv-conv-top{flex-direction:column;align-items:flex-start;gap:6px}
-.dash-side .nv-conv-sub{flex-direction:column;gap:4px}
-@media (max-width:1100px){.dash{flex-direction:column;align-items:stretch}.dash-side{width:auto;position:static;max-height:none;overflow:visible;margin-top:14px}}
-.bc-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.bc-top h2{margin:0;font:650 15px/1.2 var(--display)}
-.bc-top span{font:600 13px/1 var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
-.bc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;align-items:start}
-.bc-grid+.bc-grid{margin-top:8px}
-.bc-grid:empty{display:none}
-.bc-b{border:1px solid color-mix(in srgb,var(--neg) 40%,transparent);background:color-mix(in srgb,var(--neg) 9%,var(--card));border-radius:10px;min-width:0}
-.bc-b.g{border-color:color-mix(in srgb,var(--pos) 40%,transparent);background:color-mix(in srgb,var(--pos) 9%,var(--card))}
-.bc-b summary{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer;list-style:none;font:600 12.5px/1.25 var(--sans);border-radius:10px}
-.bc-b summary::-webkit-details-marker{display:none}
-.bc-b summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.bc-b summary i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--neg)}
-.bc-b.g summary i{background:var(--pos)}
-.bc-b.w{border-color:var(--line);background:var(--card)}
-.bc-b.w summary i{background:var(--muted)}
-.bc-b summary small{color:var(--muted);font-weight:500}
-.bc-b .bc-nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .chev{flex:none;width:7px;height:7px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;margin:0 2px 0 4px}
 details[open]>summary .chev{transform:rotate(45deg)}
-.bc-det{padding:0 12px 10px 30px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.bc-det ul{margin:0;padding:0;list-style:none;display:grid;gap:3px}
-.bc-det li{display:flex;justify-content:space-between;gap:10px}
-.bc-det code{font:11.5px/1.4 var(--mono);color:var(--text);overflow-wrap:anywhere;min-width:0}
 .ck{flex:none;font:600 10.5px/1.4 var(--sans)}.ck.P{color:var(--pos)}.ck.F{color:var(--neg)}.ck.N{color:var(--faint)}
-.bc-more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-.bc-more>summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:600 12.5px/1 var(--sans);color:var(--muted)}
-.bc-more>summary::-webkit-details-marker{display:none}
-.bc-more>summary:hover{color:var(--text)}
-.bc-sub{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
-.bc-sub:empty{display:none}
-.bc-sub ul{margin:4px 0 0;padding-left:18px}.bc-sub li{margin:3px 0}
-.bc-sub b{color:var(--text)}
-.nv-conv-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
-.nv-conv-top span{font:600 20px/1 var(--display);font-variant-numeric:tabular-nums}
-.nv-conv-bar{height:8px;border-radius:4px;background:var(--line);margin:10px 0 8px;overflow:hidden}
-.nv-conv-bar i{display:block;height:100%;width:0;background:var(--red);border-radius:4px;transition:width .6s ease}
-.nv-conv-sub{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted)}
-.nv-conv-bar.seg{display:flex}.nv-conv-bar.seg i{border-radius:0;transition:none}
-.nv-conv-bar i.s-proven{background:var(--red)}.nv-conv-bar i.s-tested{background:var(--red);opacity:.75}.nv-conv-bar i.s-fixed{background:var(--red);opacity:.45}.nv-conv-bar i.s-built{background:var(--muted);opacity:.45}
-.nv-conv-split{font-size:12.5px;color:var(--muted);margin:0 0 6px;line-height:1.5}.nv-conv-split b{color:var(--text,inherit);font-weight:600}
-.nv-conv-blk{font-size:12.5px;margin:0 0 6px}
 .tabs{display:flex;gap:6px;margin:6px 0 16px;flex-wrap:wrap}
 .tabs button{font:600 13px/1 var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
 .tabs button.on{background:var(--red);border-color:var(--red);color:var(--red-ink)}
@@ -134,7 +80,7 @@ details[open]>summary .chev{transform:rotate(45deg)}
 .st .bar{height:8px;border:0;padding:0;margin:8px 0 6px;background:var(--grid);border-radius:99px;overflow:hidden;display:block}
 .st .bar i{display:block;height:100%;background:var(--red);border-radius:99px}
 .st .bar i.ok{background:#2E7D32}
-.st .sub,#st-upd{font:12.5px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)}
+.st .sub{font:12.5px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)}
 .st .pri{font:600 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-right:6px}
 .ar-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .ar-seg{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
@@ -413,15 +359,7 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
 .st .row{padding:12px 16px}
 .st .bar{height:6px;margin:8px 0 6px}
 .st .bar i.ok{background:var(--pos)}
-.st-phase>h2{font:650 18px/1.2 var(--display);letter-spacing:-.01em}
-.st-phase>h2 small{font:500 13px/1 var(--sans);color:var(--muted);margin-left:6px}
-.st-mod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
-.st-mod>summary{cursor:pointer}
-.st-mod>summary h2{font:650 14px/1.2 var(--display)!important}
-.st-mod>summary small{color:var(--muted)}
 /* nativa */
-.nv-conv-top b,.bc-top h2{font:650 15px/1.2 var(--display)}
-.nv-conv-bar{height:6px}
 
 @media print{
   html,body{background:#fff!important;color:#000!important;font-size:11pt}
@@ -448,8 +386,49 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
   .top h1{font-size:22px}
   td,th{padding:6px 5px}
 }
+/* ── os ecras (30-12, modelo aprovado pelo dono: primeiro o telemovel) ── */
+#v-dash{max-width:720px;margin:0 auto;padding-bottom:84px}
+main:has(#v-dash:not(.hidden)){padding-top:max(14px,env(safe-area-inset-top))}
+.ec{font-size:17px;line-height:1.3}
+.ec h1,#sub-t{font:700 32px/1.15 var(--display);letter-spacing:-.6px;margin:6px 4px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ec h1 small{font:400 14px/1.2 var(--sans);color:var(--muted);letter-spacing:0;white-space:nowrap}
+.ec h3{font:600 15px/1.2 var(--sans);color:var(--muted);margin:22px 4px 8px;display:flex;justify-content:space-between}.ec h3 span{font-weight:400}
+.ec .c{background:var(--card);border-radius:16px;padding:0 16px}
+.ec .r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:52px;width:100%;padding:9px 0;border-top:1px solid var(--line);font:400 17px/1.3 var(--sans);color:var(--text)}
+.ec .c>.r:first-child,.ec .c>details:first-child>.r{border-top:0}
+.ec button.r,.ec a.r,.ec summary.r{cursor:pointer}
+.ec .r:focus-visible,.tb a:focus-visible,.ec .sg button:focus-visible,.volta:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:8px}
+.ec .r>div{flex:1;min-width:0;overflow-wrap:anywhere}.ec .r small{display:block;color:var(--muted);font-size:14px;margin-top:1px}
+.ec .r em{font-style:normal;color:var(--muted);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.ec .r em.az{color:var(--red)}.ec .r em.ok{color:var(--pos)}.ec .r em.mau{color:var(--neg)}
+.ec .r svg,.tb svg,.volta svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ec .r svg{color:var(--muted)}
+.ec .pt{width:10px;height:10px;border-radius:50%;background:#A1A1A6;flex:none}.ec .pt.az{background:var(--red)}.ec .pt.ok{background:var(--pos)}.ec .pt.mau{background:var(--neg)}
+.ec .sq{width:12px;height:12px;border-radius:4px;flex:none}
+.ec .ch::after{content:"";width:7px;height:7px;border-right:2px solid var(--faint);border-top:2px solid var(--faint);transform:rotate(45deg);flex:none;margin-right:3px}
+.ec details[open]>.ch::after{transform:rotate(135deg)}.ec summary.r::-webkit-details-marker{display:none}
+.ec .dt{color:var(--muted);font-size:15px;padding:0 0 13px}.ec .dt p{margin:0}.ec .dt .r{font-size:15px;min-height:38px;padding:6px 0 6px 22px}
+.ec .hr{padding:18px 16px}.ec .hr b{font:700 22px/1.2 var(--display);letter-spacing:-.3px}.ec .hr p{color:var(--muted);font-size:15px;margin:3px 0 14px}
+.ec .hr .pg{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ec .hr .pg i{display:block;height:100%;background:var(--red);border-radius:4px}
+.ec .sg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.ec .sg::-webkit-scrollbar{display:none}
+.ec .sg button{all:unset;box-sizing:border-box;flex:none;cursor:pointer;padding:12px 15px;border-radius:22px;background:var(--card);font:500 15px/1.3 var(--sans);white-space:nowrap}.ec .sg button.on{background:var(--red);color:#fff}
+.ec .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ec .k div{background:var(--card);border-radius:16px;padding:14px 16px}.ec .k b{display:block;font:700 28px/1.2 var(--display);letter-spacing:-.5px}.ec .k span{color:var(--muted);font-size:14px}
+.ec .av{background:color-mix(in srgb,var(--neg) 10%,var(--card));color:var(--neg);border-radius:14px;padding:12px 16px;font-size:15px;margin-bottom:12px}
+.volta{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:2px;color:var(--red);font:400 17px/1 var(--sans);min-height:44px;margin-left:-6px}
+.tb{position:fixed;z-index:20;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));display:flex}
+.tb a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;font:500 11px/1.2 var(--sans);color:var(--muted);text-decoration:none}.tb a.on{color:var(--red)}
+.box,.kpi,.login{border-color:transparent;border-radius:16px}
+.ap{flex-wrap:wrap}.ec .tema-linha{flex:none}.ec .tema-modo{padding:10px 12px}
+#sub .scroll{overflow-x:auto}#sub th,#sub td{overflow-wrap:normal;word-break:normal}#sub .ar-seg{overflow-x:auto}#sub .ar-seg button{flex:none;white-space:nowrap}
+@media (max-width:640px){#sub input,#sub select,#sub textarea,.login input{font-size:16px}}
+/* computador: a barra passa para o lado */
+@media (min-width:900px){
+#v-dash{max-width:none;margin:0 0 0 200px;padding-bottom:0}.ec{max-width:760px}
+main:has(#v-dash:not(.hidden)){max-width:1360px;margin:0;padding:26px 36px 48px 24px}
+.tb{top:0;right:auto;width:200px;flex-direction:column;border-top:0;border-right:1px solid var(--line);background:var(--bg);padding:26px 12px;gap:2px}
+.tb a{flex:none;flex-direction:row;gap:12px;font-size:15px;font-weight:400;color:var(--text);padding:9px 10px;border-radius:8px}.tb a.on{background:var(--red);color:#fff}
+}
+@media print{.tb,.ec,.volta,#sub-t{display:none!important}}
 </style>
-<script src="phase.js?v=2"></script>
+<script src="ecras.js?v=1"></script>
 <script>
 // Aparencia Light / Dark / System, como o menu Appearance das apps (guardada so neste browser; sem escolha = System)
 (function(){
@@ -458,8 +437,6 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
   const aplica=k=>{ if(k==='light'||k==='dark') root.dataset.theme=k; else delete root.dataset.theme;
     document.querySelectorAll('.tema-modo').forEach(b=>b.classList.toggle('on',b.dataset.modo===k)); };
   aplica(m);
-  // Cor de realce da marca: Forest, fixa (dono 10-12: o Jade e a escolha sairam).
-  root.dataset.accent='forest';
   document.addEventListener('DOMContentLoaded',()=>{
     aplica(m);
 
@@ -472,14 +449,6 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
 </script>
 </head>
 <body>
-<header class="bar">
-  <a class="logo" href="./" aria-label="Fork admin">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#DCE5EE"/><path d="M14 22a14 14 0 0 0 0 16M50 22a14 14 0 0 1 0 16" stroke="var(--red)" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M24 14v14a8 8 0 0 0 16 0V14M32 36v14" stroke="var(--red)" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="32" cy="51" r="3.5" fill="var(--red)"/></svg>
-    Fork
-  </a>
-  <span class="tag">Admin</span>
-</header>
-
 <main>
   <section id="v-login" class="login hidden">
     <span class="tag">Admin</span>
@@ -503,16 +472,28 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
   </section>
 
   <section id="v-dash" class="hidden">
-    <div class="top">
-      <h1>Dashboard</h1>
-      <div class="who"><span id="who"></span><span class="tema-linha" role="group" aria-label="Appearance"><button type="button" class="tema-modo" data-modo="light">Light</button><button type="button" class="tema-modo" data-modo="dark">Dark</button><button type="button" class="tema-modo" data-modo="system">System</button></span><a class="lnk" href="/?beta" target="_blank" rel="noopener">View site as beta</a><button class="lnk" id="refresh" type="button">Refresh</button><button class="lnk" id="out" type="button">Sign out</button></div>
-    </div>
     <div id="err" class="msg" role="status" aria-live="polite"></div>
-    <div class="dash">
-    <div class="dash-main">
+    <div class="ec" id="e-overview"></div>
+    <div class="ec hidden" id="e-builds"></div>
+    <div class="ec hidden" id="e-tasks"></div>
+    <div class="ec hidden" id="e-people"></div>
+    <div class="ec hidden" id="e-more">
+      <h1>More</h1>
+      <div id="more-l"></div>
+      <h3>Account</h3>
+      <div class="c">
+        <div class="r"><div>Signed in<small id="who"></small></div></div>
+        <div class="r ap"><div>Appearance</div><span class="tema-linha" role="group" aria-label="Appearance"><button type="button" class="tema-modo" data-modo="light">Light</button><button type="button" class="tema-modo" data-modo="dark">Dark</button><button type="button" class="tema-modo" data-modo="system">System</button></span></div>
+        <a class="r ch" href="/?beta" target="_blank" rel="noopener"><div>View site as beta</div></a>
+        <button class="r" id="refresh" type="button"><div>Refresh</div></button>
+        <button class="r" id="out" type="button"><div>Sign out</div></button>
+      </div>
+    </div>
+    <div id="sub" class="hidden">
+    <button class="volta" id="volta" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+    <h1 id="sub-t"></h1>
 
-    <div class="tabs" role="tablist">
-      <button class="on" data-tab="t-status" type="button">Development status</button>
+    <div class="tabs hidden">
       <button data-tab="t-arch" type="button">Architecture</button>
       <button data-tab="t-traffic" type="button">Traffic &amp; signups</button>
       <button data-tab="t-settings" type="button">Platform settings</button>
@@ -525,7 +506,6 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
       <button data-tab="t-sitetabs" id="tab-sitetabs" type="button">Site tabs</button>
       <button data-tab="t-signer" id="tab-signer" type="button">Signer<span id="sg-badge"></span></button>
     </div>
-    <div id="t-status"><div class="msg" id="st-err"></div><div class="sub" id="st-upd" style="font-size:12.5px;color:var(--muted);margin-bottom:10px"></div><div class="ar-seg" id="st-seg" role="tablist" aria-label="App" style="margin-bottom:14px;flex-wrap:wrap"></div><div class="st" id="st"></div></div>
     <div id="t-arch" class="hidden">
       <div class="ar-top">
         <div class="ar-seg" role="tablist" aria-label="Architecture view">
@@ -742,21 +722,9 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
 
     </div>
     </div>
-    <div class="dash-side">
-    <aside class="box bc" id="bc" aria-label="Beta control" hidden>
-      <div class="bc-top"><h2>Beta control</h2><span id="bc-n"></span></div>
-      <div class="bc-grid" id="bc-grid"></div>
-      <div class="bc-grid" id="bc-bk"></div>
-      <details class="bc-more"><summary><span class="chev"></span>Run details: tested builds and history</summary>
-        <div class="bc-sub" id="bc-sub"></div>
-        <div class="bc-sub" id="bc-tested"></div>
-        <div class="bc-sub" id="bc-hist"></div>
-      </details>
-    </aside>
-    </div>
-    </div>
   </section>
 </main>
+<nav class="tb hidden" id="tb" aria-label="Admin"></nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -770,7 +738,7 @@ const PLAT = { macos: 'macOS', windows: 'Windows', linux: 'Linux', ios: 'iOS', a
 const DESKTOP = ['macos', 'windows', 'linux'], MOBILE = ['ios', 'android'];
 let dados = null;
 
-function vista(qual) { for (const v of ['v-login', 'v-denied', 'v-dash']) $(v).classList.toggle('hidden', v !== qual); }
+function vista(qual) { for (const v of ['v-login', 'v-denied', 'v-dash']) $(v).classList.toggle('hidden', v !== qual); $('tb').classList.toggle('hidden', qual !== 'v-dash'); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 const nf = n => n.toLocaleString('en-US');
 const pct = (a, b) => b ? (100 * a / b).toFixed(a / b < 0.1 ? 1 : 0) + '%' : '—';
@@ -804,10 +772,10 @@ $('f-in').onsubmit = async e => {
 };
 // ao sair nao fica nada do admin na pagina
 function privadoLimpa() {
-  stData = null; stArq = null; arData = null; arSvg = {};
+  stData = null; arData = null; arSvg = {};
   for (const k of Object.keys(arUrls)) { URL.revokeObjectURL(arUrls[k]); delete arUrls[k]; }
-  for (const id of ['st', 'st-seg', 'st-upd', 'bc-grid', 'bc-bk', 'bc-tested', 'bc-hist', 'bc-n', 'bc-sub', 'ar-stage', 'ar-rows', 'ar-svc']) if ($(id)) $(id).innerHTML = '';
-  $('bc').hidden = true;
+  for (const id of ['ar-stage', 'ar-rows', 'ar-svc']) $(id).innerHTML = '';
+  Ecras.limpa();
 }
 async function sair() { await sb.auth.signOut(); dados = null; manualReset(true); servicosReset(true); privadoLimpa(); vista('v-login'); }
 $('out').onclick = sair; $('out2').onclick = sair;
@@ -819,7 +787,7 @@ async function entrar() {
   const { data: admin, error } = await sb.rpc('is_admin');
   if (error || admin !== true) return vista('v-denied');
   $('who').textContent = s.user.email || '';
-  vista('v-dash');
+  vista('v-dash'); Ecras.entra();
   estado();
   definicoes();
   denuncias();
@@ -1074,11 +1042,8 @@ $('rp-status').onchange = denuncias;
 // ── estado do desenvolvimento (status.json no balde privado; so admins leem) ─────────────────────────────────────────────────
 for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => {
   for (const x of document.querySelectorAll('.tabs button')) { x.classList.toggle('on', x === b); $(x.dataset.tab).classList.toggle('hidden', x !== b); }
-  // o Beta control (coluna da direita) nao aparece no Traffic & signups
-  document.querySelector('.dash-side').classList.toggle('hidden', b.dataset.tab === 't-traffic');
   if (b.id === 'tab-manual') manualAbre();
   if (b.id === 'tab-services') servicosAbre();
-  else if (location.hash.startsWith('#manual')) history.replaceState(null, '', location.pathname + location.search);
   if (b.dataset.tab === 't-arch') arAbre();
 };
 
@@ -1156,154 +1121,20 @@ for (const b of document.querySelectorAll('.ar-seg button')) b.addEventListener(
 });
 $('ar-q').addEventListener('input', arTabela);
 
-const ST_APPS = ['Fork Studio', 'Fork Music', 'Fork Labels', 'Fork Manager', 'Fork Events', 'Fork Network', 'Platform'];
-let stData = null, stApp = 'All';
-function stLinha(x) {
-  return `<div class="row"><div class="hd"><span class="nm">${x.prio === 1 ? '<span class="pri">Top priority</span>' : ''}${esc(x.t)}</span><span class="pc">${Math.max(0, Math.min(100, x.p))}%</span></div>` +
-    `<span class="bar"><i class="${x.p >= 100 ? 'ok' : ''}" style="width:${Math.max(2, Math.min(100, x.p))}%"></i></span><div class="sub">${esc(x.s)}</div></div>`;
-}
-function stDesenha() {
-  if (!stData) return;
-  const ord = (a, b) => ((a.prio ?? 9) - (b.prio ?? 9)) || (a.p - b.p);
-  const apps = ST_APPS.filter(a => stData.tasks.some(t => (t.app || 'Fork Studio') === a));
-  const aberto = t => t.p < 100;
-  $('st-seg').innerHTML = ['All', ...apps].map(a => {
-    const n = (a === 'All' ? stData.tasks : stData.tasks.filter(t => (t.app || 'Fork Studio') === a)).filter(aberto).length;
-    return `<button type="button" role="tab" data-app="${esc(a)}" class="${a === stApp ? 'on' : ''}" aria-selected="${a === stApp}">${esc(a)} <small>${n}</small></button>`;
-  }).join('');
-  for (const b of $('st-seg').querySelectorAll('button')) b.onclick = () => { stApp = b.dataset.app; stDesenha(); };
-  const grupos = stApp === 'All' ? apps : [stApp];
-  // O progresso segue o filtro: em "Fork Studio" conta so as tarefas do Fork Studio (pedido dele, 10-11).
-  const doFiltro = stApp === 'All' ? stData.tasks : stData.tasks.filter(t => (t.app || 'Fork Studio') === stApp);
-  const fases = StPhase.split(doFiltro);
-  const nomes = { beta: 'Beta', beta2: 'Beta V2', alpha: 'Alpha' };
-  const secao = ph => {
-    const arq = StPhase.archived(stData.archived_done, ph, stApp);
-    if (!fases[ph].length && !arq) return '';
-    const pr = StPhase.progress(fases[ph], arq);
-    const media = fases[ph].length + arq ? Math.round((fases[ph].reduce((n, x) => n + Math.max(0, Math.min(100, x.p)), 0) + arq * 100) / (fases[ph].length + arq)) : 0;
-    const quem = stApp === 'All' ? 'all apps' : stApp;
-    const corpo = grupos.map(a => {
-      const t = fases[ph].filter(x => (x.app || 'Fork Studio') === a).sort(ord);
-      if (!t.length) return '';
-      return (stApp === 'All' ? `<h3 style="margin:14px 0 6px;font:600 13px/1.3 var(--sans);color:var(--muted)">${esc(a)} <small>${t.filter(aberto).length} open</small></h3>` : '') + t.map(stLinha).join('');
-    }).join('');
-    return `<section class="st-phase" data-phase="${ph}"><h2 style="margin:22px 0 4px">${nomes[ph]} <small>${pr.done} of ${pr.total} done</small></h2>` +
-      `<span class="bar" style="margin-bottom:8px"><i class="${pr.total && pr.done === pr.total ? 'ok' : ''}" style="width:${Math.max(2, pr.pct)}%"></i></span>` +
-      `<div class="sub" style="margin-bottom:6px">${quem}: ${pr.done} of ${pr.total} ${nomes[ph]} tasks finished · ${media}% of the work done (average of the tasks)</div>` + (corpo || '<div class="sub">No tasks.</div>') + '</section>';
-  };
-  $('st').innerHTML = StPhase.PHASES.map(secao).join('');
-}
-// Os modulos de cada app vêm do architecture.json (a mesma fonte do separador Architecture) e reagem ao filtro.
-const ST_VISTA = { 'All': 'overview', 'Fork Studio': 'studio', 'Fork Music': 'music', 'Platform': 'services' };
-let stArq = null;
-function stModulos() {
-  if (!stArq) return '';
-  const byId = new Map(stArq.nodes.map(n => [n.id, n]));
-  let blocos;
-  const v = ST_VISTA[stApp] && stArq.views[ST_VISTA[stApp]];
-  if (v) blocos = v.rows.flatMap(r => r.groups).map(g => [g.title || g.label || '', g.nodes.map(id => byId.get(id)).filter(Boolean)]);
-  else if (stApp === 'Fork Network') blocos = [['Network', stArq.nodes.filter(n => ['Network', 'Phone'].includes(n.area) || /p2p|swarm|seed/i.test(n.label + ' ' + n.id))]];
-  else return '';
-  blocos = blocos.filter(b => b[1].length);
-  if (!blocos.length) return '';
-  const feito = new Set(['built', 'live']);
-  const todos = blocos.flatMap(b => b[1]);
-  // So o que falta fazer (dono 10-12): os modulos feitos ou no ar saem do cartao.
-  blocos = blocos.map(([t, ns]) => [t, ns.filter(n => !feito.has(n.status))]).filter(b => b[1].length);
-  const faltam = blocos.reduce((k, b) => k + b[1].length, 0);
-  if (!faltam) return '';
-  return `<details class="st-mod"><summary><h2 style="display:inline;margin:0">Modules</h2> <small>${faltam} of ${todos.length} still to build</small></summary>` +
-    blocos.map(([t, ns]) => `<div style="margin:10px 0 4px;font:600 12.5px/1.3 var(--sans);color:var(--muted)">${esc(t)}</div>` +
-      `<div style="display:flex;flex-wrap:wrap;gap:6px">${ns.map(n => `<span title="${esc(n.description || n.purpose || '')}" style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:13px/1.2 var(--sans)">${esc(n.label)} ${arBadge(n.status)}</span>`).join('')}</div>`).join('') +
-    '</details>';
-}
-// A conversao para app nativa (Rust + GPUI): status.json.native, escrito a cada 10 min pelo CEO; a pagina rele a cada minuto (17-11: o dono via o painel parado).
-// A copia diaria da base da nuvem (15-11): idade e ultimo resultado; mais de 48 h ou uma falha = FAIL, nunca calado.
-function bkDesenha(b) {
-  const el = $('bc-bk'); if (!el) return;
-  if (!b) { el.innerHTML = ''; return; }
-  const idade = typeof b.age_h === 'number' ? (b.age_h < 48 ? Math.round(b.age_h) + ' h' : Math.round(b.age_h / 24) + ' days') : 'unknown';
-  el.innerHTML = '<details class="bc-b' + (b.status === 'OK' ? ' g' : '') + '"><summary><i></i><span class="bc-nm">Cloud database backup</span><small>' + esc(b.status) + '</small><span class="chev"></span></summary>'
-    + '<div class="bc-det">Newest good copy ' + esc(idade) + ' old, last run ' + esc(b.last_result || '?') + (b.last_run_at ? ' (' + esc(new Date(b.last_run_at).toLocaleString('en-US')) + ')' : '') + '. More than 48 h or a failed run is a fail.</div></details>';
-}
-const BC_CK = { P: 'Pass', F: 'Fail', R: 'Running', N: 'Not run yet' };
-const BC_ST = { GREEN: 'Pass', FAIL: 'Fail', RUNNING: 'Running', WAITING: 'Waiting' };
-// Beta control: status.json.control, tirado sozinho do registo das provas da build (30-12); um bloco so e verde com todos os testes a passar, vermelho so com uma falha.
-function bcDesenha(c, h) {
-  const el = $('bc'); if (!el) return;
-  if (!c || !c.blocks || !c.blocks.length) { el.hidden = true; return; }
-  el.hidden = false;
-  const g = c.blocks.filter(b => b.status === 'GREEN').length;
-  $('bc-n').textContent = g + ' of ' + c.blocks.length + ' blocks green' + (c.build ? ' · ' + c.build : '');
-  $('bc-grid').innerHTML = c.blocks.map(b => '<details class="bc-b' + (b.status === 'GREEN' ? ' g' : b.status === 'FAIL' ? '' : ' w') + '"><summary><i></i><span class="bc-nm">' + esc(b.name) + '</span><small>' + esc(BC_ST[b.status] || b.status) + '</small><span class="chev"></span></summary>'
-    + '<div class="bc-det"><div style="margin-bottom:6px">' + esc(b.passed) + ' of ' + esc(b.total) + ' checks pass</div>'
-    + '<ul>' + (b.checks || []).map(([t, v]) => '<li><span>' + esc(t) + '</span><span class="ck ' + esc(v) + '">' + esc(BC_CK[v] || v) + '</span></li>').join('') + '</ul></div></details>').join('');
-  $('bc-sub').textContent = 'Green only when every check of the block passes. ' + (c.running ? 'The checks are running now. ' : 'No checks running now. ') + (c.generated_at ? 'Last result ' + new Date(c.generated_at).toLocaleString('en-US') + '.' : '');
-  const tb = $('bc-tested'); if (tb) tb.innerHTML = '<b>Build being checked: ' + esc(c.build || '?') + '</b> · commit ' + esc(c.commit || '?');
-}
-// Historico do controlo (22-11, pedido do dono): uma linha por corrida (build, data, blocos verdes) e, contra a corrida
-// anterior, os checks que passaram a passar e os que quebraram. So o que esta gravado; nada estimado.
-function bcHistorico(h) {
-  const el = $('bc-hist'); if (!el) return;
-  if (!h || !h.length) { el.innerHTML = '<b>History:</b> no runs recorded yet.'; return; }
-  const linhas = h.slice().reverse().map((r, i, a) => {
-    const ant = a[i + 1];
-    let dif = '';
-    if (ant) {
-      const ok = [], mau = [];
-      for (const [id, v] of Object.entries(r.checks || {})) {
-        const w = (ant.checks || {})[id];
-        if (v === 'P' && w === 'F') ok.push(id);
-        if (v === 'F' && w === 'P') mau.push(id);
-      }
-      dif = (ok.length ? '<div style="color:var(--pos)">Now passing: ' + ok.map(esc).join(', ') + '</div>' : '')
-          + (mau.length ? '<div style="color:var(--neg)">Broke: ' + mau.map(esc).join(', ') + '</div>' : '')
-          + (!ok.length && !mau.length ? '<div>No change from ' + esc(ant.build) + '.</div>' : '');
-    } else dif = '<div>First recorded run.</div>';
-    return '<li><b>' + esc(r.build) + '</b> · ' + esc(r.date || '?') + ' · commit ' + esc(r.commit || '?') + ' · '
-      + r.green + ' of ' + r.total_blocks + ' blocks green' + dif + '</li>';
-  });
-  el.innerHTML = '<b>History (newest first)</b><ul>' + linhas.join('') + '</ul>';
-}
-function nvConvDesenha(n) {
-  const el = $('nv-conv'); if (!el) return;
-  if (!n || typeof n.pct !== 'number') { el.hidden = true; return; }
-  el.hidden = false;
-  // Duas medidas separadas (13-11): looks = ecras iguais ao Studio; works = controlos verificados na app instalada. O numero grande e o works.
-  const temW = 'looks_pct' in n, w = temW ? n.works_pct : n.pct;
-  $('nv-conv-pct').textContent = typeof w === 'number' ? 'Works ' + Math.round(w) + '%' : 'Works -';
-  if ($('nv-conv-fill')) $('nv-conv-fill').style.width = Math.max(0, Math.min(100, typeof w === 'number' ? w : 0)) + '%';
-  $('nv-conv-fase').textContent = temW ? (n.phase || '') : (n.phase ? n.phase + (typeof n.phase_pct === 'number' ? ' - ' + Math.round(n.phase_pct) + '%' : '') : '');
-  // Controlos (interacao.txt): o numero grande e "N of total proven"; barra por segmentos; partida por estado; bloqueio da prova.
-  const c = n.controls, bar = document.querySelector('#nv-conv .nv-conv-bar'), sp = $('nv-conv-split'), bk = $('nv-conv-blk');
-  if (c && c.total) {
-    $('nv-conv-pct').textContent = c.proven + ' of ' + c.total + ' proven';
-    bar.classList.add('seg');
-    bar.innerHTML = ['proven', 'tested', 'fixed', 'built'].map(k => '<i class="s-' + k + '" style="width:' + (100 * (c[k] || 0) / c.total) + '%"></i>').join('');
-    sp.hidden = false;
-    sp.innerHTML = '<b>' + c.proven + '</b> proven in the real app · <b>' + (c.tested || 0) + '</b> tested automatically · <b>' + (c.realwin || 0) + '</b> need the real window · <b>' + c.fixed + '</b> fixed, awaiting check · <b>' + c.built + '</b> built, not yet checked · <b>' + c.broken + '</b> broken · <b>' + c.missing + '</b> missing' + (n.controls_note ? '<br>' + n.controls_note : '');
-  } else { sp.hidden = true; }
-  bk.hidden = !n.proof_blocked; bk.textContent = n.proof_blocked || '';
-  $('nv-conv-upd').textContent = n.updated ? 'Updated ' + new Date(n.updated).toLocaleString() : '';
-}
-const nvRele = () => { if (!document.hidden && !$('v-dash').classList.contains('hidden')) estado(); };
-setInterval(nvRele, 60000);
-// No telefone a pagina fica parada em segundo plano (o intervalo nao corre): ao voltar a ela, rele logo.
-document.addEventListener('visibilitychange', nvRele); window.addEventListener('focus', nvRele); window.addEventListener('pageshow', nvRele);
+// Os cinco ecras (Overview, Builds, Tasks, People, More) vivem em ecras.js; aqui so se le o ficheiro privado.
+let stData = null;
 async function estado() {
-  $('st-err').textContent = '';
-  if (!stArq) mnLe('architecture.json').then(t => { const j = JSON.parse(t); stArq = j; stDesenha(); }).catch(() => {});
+  let falha = '';
   try {
     // o ficheiro troca-se apagando e carregando: se calhar nesse instante, tenta outra vez
     stData = JSON.parse(await mnLe('status.json').catch(() => new Promise(r => setTimeout(r, 4000)).then(() => mnLe('status.json'))));
-    bcDesenha(stData.control, stData.control_history); bcHistorico(stData.control_history); bkDesenha(stData.backup);
-    $('st-upd').textContent = 'Updated ' + new Date(stData.updated).toLocaleString() + (stData.installed ? ' · DEV build ' + [...new Set(Object.values(stData.installed))].join(', ') : '');
-    stDesenha();
-    // a pagina publica-se pelo menos de hora a hora: parada, di-lo em vez de parecer atual
-    if (Date.now() - new Date(stData.updated) > 2 * 3600e3) $('st-err').textContent = 'Not updated for more than 2 hours. What is below may be out of date.';
-  } catch (e) { $('st-err').textContent = 'Could not load the status: ' + e.message; }
+  } catch (e) { falha = 'Could not load the status: ' + (e.message || 'try again'); }
+  if (!$('v-dash').classList.contains('hidden')) Ecras.estado(stData, falha);
 }
+const rele = () => { if (!document.hidden && !$('v-dash').classList.contains('hidden')) estado(); };
+setInterval(rele, 60000);
+// No telefone a pagina fica parada em segundo plano (o intervalo nao corre): ao voltar a ela, rele logo.
+document.addEventListener('visibilitychange', rele); window.addEventListener('focus', rele); window.addEventListener('pageshow', rele);
 
 // ── desenho ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 function lista(el, pares, total, vazio) {
@@ -1316,7 +1147,7 @@ function lista(el, pares, total, vazio) {
 function conta(arr, chave) { const m = new Map(); for (const x of arr) { const k = chave(x); if (k == null) continue; m.set(k, (m.get(k) || 0) + 1); } return [...m.entries()].sort((a, b) => b[1] - a[1]); }
 
 function mostra(d) {
-  dados = d;
+  dados = d; Ecras.gente(d);
   const hoje = dia(new Date()), seteAtras = new Date(); seteAtras.setHours(0, 0, 0, 0); seteAtras.setDate(seteAtras.getDate() - 6);
   const views = d.views.filter(v => v.event === 'view');
   const sigTodos = d.signups;
