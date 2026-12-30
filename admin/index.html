@@ -96,6 +96,9 @@ main:has(.dash){max-width:1480px}
 .bc-b summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .bc-b summary i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--neg)}
 .bc-b.g summary i{background:var(--pos)}
+.bc-b.w{border-color:var(--line);background:var(--card)}
+.bc-b.w summary i{background:var(--muted)}
+.bc-b summary small{color:var(--muted);font-weight:500}
 .bc-b .bc-nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .chev{flex:none;width:7px;height:7px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;margin:0 2px 0 4px}
 details[open]>summary .chev{transform:rotate(45deg)}
@@ -446,7 +449,7 @@ td input[type=number]{display:inline-block;width:120px;margin-right:6px}
   td,th{padding:6px 5px}
 }
 </style>
-<script src="phase.js"></script>
+<script src="phase.js?v=2"></script>
 <script>
 // Aparencia Light / Dark / System, como o menu Appearance das apps (guardada so neste browser; sem escolha = System)
 (function(){
@@ -1166,7 +1169,7 @@ function stDesenha() {
   // O progresso segue o filtro: em "Fork Studio" conta so as tarefas do Fork Studio (pedido dele, 10-11).
   const doFiltro = stApp === 'All' ? stData.tasks : stData.tasks.filter(t => (t.app || 'Fork Studio') === stApp);
   const fases = StPhase.split(doFiltro);
-  const nomes = { beta: 'Beta', beta2: 'Beta V2', alpha: 'Alpha', owner: 'Your disks and photos (not product)' };
+  const nomes = { beta: 'Beta', beta2: 'Beta V2', alpha: 'Alpha' };
   const secao = ph => {
     const arq = StPhase.archived(stData.archived_done, ph, stApp);
     if (!fases[ph].length && !arq) return '';
@@ -1217,41 +1220,20 @@ function bkDesenha(b) {
   el.innerHTML = '<details class="bc-b' + (b.status === 'OK' ? ' g' : '') + '"><summary><i></i><span class="bc-nm">Cloud database backup</span><small>' + esc(b.status) + '</small><span class="chev"></span></summary>'
     + '<div class="bc-det">Newest good copy ' + esc(idade) + ' old, last run ' + esc(b.last_result || '?') + (b.last_run_at ? ' (' + esc(new Date(b.last_run_at).toLocaleString('en-US')) + ')' : '') + '. More than 48 h or a failed run is a fail.</div></details>';
 }
-// Os checks de cada bloco vem da corrida do historico com a mesma data do controlo; os prefixos (data., ui., ...) seguem a ordem
-// dos blocos. So se mostram se as contas batem certo com passed/total de cada bloco; senao diz-se que nao estao gravados.
-function bcChecks(c, h) {
-  const run = (h || []).find(r => r.date === c.generated_at);
-  if (!run || !run.checks) return null;
-  const grupos = [];
-  for (const [id, v] of Object.entries(run.checks)) {
-    const k = id.split('.')[0], g = grupos[grupos.length - 1];
-    if (g && g.k === k) g.c.push([id, v]); else if (grupos.some(x => x.k === k)) return null; else grupos.push({ k, c: [[id, v]] });
-  }
-  if (grupos.length !== c.blocks.length) return null;
-  const ok = c.blocks.every((b, i) => grupos[i].c.length === b.total && grupos[i].c.filter(x => x[1] === 'P').length === b.passed);
-  return ok ? grupos.map(g => g.c) : null;
-}
-const BC_CK = { P: 'Pass', F: 'Fail', N: 'Not measured' };
-// Controlo binario da beta (15-11): status.json.control, copiado de controlo.json; um bloco so e verde com todos os testes a passar.
+const BC_CK = { P: 'Pass', F: 'Fail', R: 'Running', N: 'Not run yet' };
+const BC_ST = { GREEN: 'Pass', FAIL: 'Fail', RUNNING: 'Running', WAITING: 'Waiting' };
+// Beta control: status.json.control, tirado sozinho do registo das provas da build (30-12); um bloco so e verde com todos os testes a passar, vermelho so com uma falha.
 function bcDesenha(c, h) {
   const el = $('bc'); if (!el) return;
   if (!c || !c.blocks || !c.blocks.length) { el.hidden = true; return; }
   el.hidden = false;
   const g = c.blocks.filter(b => b.status === 'GREEN').length;
   $('bc-n').textContent = g + ' of ' + c.blocks.length + ' blocks green' + (c.build ? ' · ' + c.build : '');
-  const cks = bcChecks(c, h);
-  $('bc-grid').innerHTML = c.blocks.map((b, i) => '<details class="bc-b' + (b.status === 'GREEN' ? ' g' : '') + '"><summary><i></i><span class="bc-nm">' + esc(b.name) + '</span><span class="chev"></span></summary>'
+  $('bc-grid').innerHTML = c.blocks.map(b => '<details class="bc-b' + (b.status === 'GREEN' ? ' g' : b.status === 'FAIL' ? '' : ' w') + '"><summary><i></i><span class="bc-nm">' + esc(b.name) + '</span><small>' + esc(BC_ST[b.status] || b.status) + '</small><span class="chev"></span></summary>'
     + '<div class="bc-det"><div style="margin-bottom:6px">' + esc(b.passed) + ' of ' + esc(b.total) + ' checks pass</div>'
-    + (cks ? '<ul>' + cks[i].map(([id, v]) => '<li><code>' + esc(id).replace(/([._])/g, '$1<wbr>') + '</code><span class="ck ' + esc(v) + '">' + esc(BC_CK[v] || v) + '</span></li>').join('') + '</ul>' : 'Check details not recorded for this run.')
-    + '</div></details>').join('');
-  $('bc-sub').textContent = 'Each block is green only when every check passes; not measured counts as a fail. The download is published only when all blocks are green.' + (c.generated_at ? ' Run ' + new Date(c.generated_at).toLocaleString('en-US') + '.' : '');
-  // As builds medidas (22-11, pedido do dono): app, build, commit e cada pacote com a versao lida de dentro e o SHA-256.
-  const t = c.tested, tb = $('bc-tested');
-  if (tb) tb.innerHTML = !t ? '<b>Tested builds:</b> not recorded for this run.'
-    : '<b>Tested: ' + esc(t.build || '?') + '</b> · ' + esc(t.app || '?') + ' · commit ' + esc(t.commit || '?')
-      + (t.feed_staged ? ' · feed ' + esc(t.feed_staged) : '')
-      + '<ul>' + (t.packages || []).map(p => '<li>' + esc(p.file) + (p.version ? ' <b>' + esc(p.version) + '</b>' : '')
-        + ' · ' + esc(p.date) + ' · ' + esc(String(p.size_mb)) + ' MB · sha256 ' + esc(p.sha256) + '</li>').join('') + '</ul>';
+    + '<ul>' + (b.checks || []).map(([t, v]) => '<li><span>' + esc(t) + '</span><span class="ck ' + esc(v) + '">' + esc(BC_CK[v] || v) + '</span></li>').join('') + '</ul></div></details>').join('');
+  $('bc-sub').textContent = 'Green only when every check of the block passes. ' + (c.running ? 'The checks are running now. ' : 'No checks running now. ') + (c.generated_at ? 'Last result ' + new Date(c.generated_at).toLocaleString('en-US') + '.' : '');
+  const tb = $('bc-tested'); if (tb) tb.innerHTML = '<b>Build being checked: ' + esc(c.build || '?') + '</b> · commit ' + esc(c.commit || '?');
 }
 // Historico do controlo (22-11, pedido do dono): uma linha por corrida (build, data, blocos verdes) e, contra a corrida
 // anterior, os checks que passaram a passar e os que quebraram. So o que esta gravado; nada estimado.
@@ -1311,6 +1293,8 @@ async function estado() {
     bcDesenha(stData.control, stData.control_history); bcHistorico(stData.control_history); bkDesenha(stData.backup);
     $('st-upd').textContent = 'Updated ' + new Date(stData.updated).toLocaleString() + (stData.installed ? ' · DEV build ' + [...new Set(Object.values(stData.installed))].join(', ') : '');
     stDesenha();
+    // a pagina publica-se pelo menos de hora a hora: parada, di-lo em vez de parecer atual
+    if (Date.now() - new Date(stData.updated) > 2 * 3600e3) $('st-err').textContent = 'Not updated for more than 2 hours. What is below may be out of date.';
   } catch (e) { $('st-err').textContent = 'Could not load the status: ' + e.message; }
 }
 

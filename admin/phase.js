@@ -1,7 +1,6 @@
-// Dev status phases (owner 22-11): "beta", then "beta2" (Beta V2: DJ, Live Companion, Network Evo), then "alpha",
-// then "owner" (the owner's own disks and photos, not product). Each phase is counted from its own tasks only.
+// Dev status phases (owner 22-11): "beta", then "beta2" (Beta V2: DJ, Live Companion, Network Evo), then "alpha". Each phase is counted from its own tasks only.
 (function (root) {
-  const PHASES = ['beta', 'beta2', 'alpha', 'owner'];
+  const PHASES = ['beta', 'beta2', 'alpha'];
   const phaseOf = t => (t && PHASES.includes(t.phase) ? t.phase : 'beta');
   const isDone = t => t.p >= 100;
   function split(tasks) {
