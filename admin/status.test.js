@@ -1,4 +1,4 @@
-// Os dados privados do estado (ADMIN_DADOS) e os cinco ecras que os mostram.
+// Os dados privados do estado (ADMIN_DADOS) e o ecra que os mostra.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -12,39 +12,34 @@ test('every task has a known phase and app, and no "after beta" labels remain', 
   for (const t of data.tasks) { assert.ok(['beta', 'beta2', 'alpha'].includes(t.phase), t.t + ': phase'); assert.ok(E.COR[t.app], t.t + ': app ' + t.app); }
   for (const f of ['status.json', 'architecture.json']) assert.doesNotMatch(fs.readFileSync(path.join(DADOS, f), 'utf8'), /after[ -]?beta|post-beta/i, f);
 });
-test('tasks: every task is in exactly one group, in all apps and in each app', () => {
-  for (const a of ['All', ...Object.keys(E.COR)]) {
-    const n = data.tasks.filter(t => a === 'All' || t.app === a).length;
-    assert.equal((E.tasks(data, a).match(/class="sq"/g) || []).length, n, a);
-  }
+test('every task of an app is in exactly one part of its row', () => {
+  for (const a of Object.keys(E.COR)) assert.equal(E.partes(data, a).reduce((k, x) => k + x[1].length, 0), data.tasks.filter(t => t.app === a && t.phase === 'beta').length, a);
 });
-test('waiting for you: the number is the number of rows', () => {
-  const h = E.overview(data), n = data.owner.length;
-  assert.ok(h.includes(`Waiting for you<span>${n}</span>`)); assert.equal((h.match(/<details>/g) || []).length, n);
+test('one screen: the five apps with the installed build, then what needs him', () => {
+  const h = E.overview(data), x = texto(h);
+  for (const a of Object.keys(data.installed)) assert.match(x, new RegExp(a + '.*?' + data.installed[a]));
+  for (const o of data.owner) assert.ok(h.includes(o.t.replace(/&/g, '&amp;')), o.t);
+  assert.ok(x.length < 9000, 'too much text: ' + x.length);
 });
-test('build card: passed, failed and running come from the checks; nothing is invented', () => {
-  const b = (name, status, passed, total) => ({ name, status, passed, total, checks: [] });
-  assert.match(texto(E.build({ build: 'D9', running: true, blocks: [b('One', 'GREEN', 2, 2), b('Two', 'FAIL', 0, 1), b('Three', 'RUNNING', 0, 1)] })), /Build 9 2 of 4 checks passed · failed: Two · now Three/);
-  assert.match(texto(E.build({ build: 'D9', running: false, blocks: [b('One', 'GREEN', 1, 2)] })), /1 of 2 checks passed · stopped/);
-  assert.match(texto(E.build({ build: 'D9', running: false, blocks: [b('One', 'GREEN', 2, 2)] })), /2 of 2 checks passed\s*$/);
-  assert.match(E.build(null), /No build has been checked yet/);
+test('a newer build is announced only when there is one', () => {
+  const d = (i, running) => texto(E.overview({ installed: { 'Fork Music': i }, control: { build: 'D9', running } }));
+  assert.match(d('8', true), /9 is being tested/); assert.match(d('8', false), /9 is next/); assert.doesNotMatch(d('9', true), /being tested|is next/);
 });
-test('with no data each screen says so', () => {
-  assert.match(E.overview({}), /Nothing is waiting for you/); assert.match(E.builds({}, agora), /Nothing is building/); assert.match(E.tasks({}, 'All'), /No tasks/);
+test('seed: the figures come from the measurement', () => {
+  assert.match(texto(E.overview({ seed: { times: [3, 700, 5200] } })), /2 of 3 connections in under 1 s The slowest took 5.2 s/);
+  assert.match(texto(E.overview({ seed: { times: [3, 700] } })), /All 2 connections in 0.7 s/);
+});
+test('with no data the screen says so, and text from the data is escaped', () => {
+  assert.match(E.overview({}), /Nothing needs you/); assert.match(E.overview({}), /No measurement yet/);
   assert.equal((E.people(null, null, agora).match(/<b>…<\/b>/g) || []).length, 4);
-});
-test('times and names are readable, and text from the data is escaped', () => {
-  const de = m => E.ha(new Date(agora - m * 60000).toISOString(), agora);
-  assert.deepEqual([de(0), de(5), de(65), de(3000)], ['now', '5 min', '1 h 05 min', '2 days']);
-  const h = E.builds({ builds: { now: [{ app: 'Fork Labels', t: '<b>x</b>', since: new Date(agora).toISOString(), lane: 'Main lane' }], waiting: [] } }, agora);
-  assert.ok(h.includes('Labels: &lt;b&gt;x&lt;/b&gt;') && !h.includes('<b>x</b>'));
+  assert.ok(!E.overview({ owner: [{ t: '<i>x</i>', d: '' }] }).includes('<i>x'));
 });
 test('people: only the last seven days count', () => {
   const x = d => new Date(agora - d * 864e5).toISOString();
   const h = E.people({ total: 3, views: [{ event: 'view', ts: x(1) }, { event: 'view', ts: x(8) }, { event: 'signup', ts: x(1) }] }, [{ created_at: x(2) }, { created_at: x(30) }], agora);
   assert.deepEqual([...h.matchAll(/<b>([^<]*)<\/b>/g)].map(m => m[1]), ['3', '2', '1', '1']);
 });
-test('every old page is still reachable from People or More', () => {
+test('every old page is still reachable from More', () => {
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]).filter((x, i, a) => a.indexOf(x) === i);
   assert.deepEqual(tabs.sort(), Object.keys(E.SUB).sort());
