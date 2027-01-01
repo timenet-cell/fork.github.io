@@ -15,7 +15,7 @@ test('every task has a known phase and app, and no "after beta" labels remain', 
 test('every task of an app is in exactly one part of its row', () => {
   for (const a of Object.keys(E.COR)) assert.equal(E.partes(data, a).reduce((k, x) => k + x[1].length, 0), data.tasks.filter(t => t.app === a && t.phase === 'beta').length, a);
 });
-test('one screen: the five apps with the installed build, then what needs him', () => {
+test('Overview: the five apps with the installed build, then what needs him', () => {
   const h = E.overview(data), x = texto(h);
   for (const a of Object.keys(data.installed)) assert.match(x, new RegExp(a + '.*?' + data.installed[a]));
   for (const o of data.owner) assert.ok(h.includes(o.t.replace(/&/g, '&amp;')), o.t);
@@ -47,4 +47,17 @@ test('every old page is still reachable from More', () => {
   const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]).filter((x, i, a) => a.indexOf(x) === i);
   assert.deepEqual(tabs.sort(), Object.keys(E.SUB).sort());
   for (const id of tabs) assert.ok(html.includes(`id="${id}"`), id);
+});
+test('the five bottom buttons stay where they are', () => {
+  assert.deepEqual(E.TABS.map(t => t[1]), ['Overview', 'Builds', 'Tasks', 'People', 'More']);
+});
+test('a running build has a bar only when there is an earlier run to compare with', () => {
+  const d = u => E.builds({ builds: { now: [{ app: 'Fork Labels', t: 'x', lane: 'Lane 1', since: new Date(agora - 300e3).toISOString(), ...u }] } }, agora);
+  assert.match(d({ usual: 600 }), /width:50%/); assert.match(d({ usual: 600 }), /About 5 min left/);
+  assert.match(d({ usual: 100 }), /width:95%/); assert.match(d({ usual: 100 }), /longer than usual/);
+  assert.doesNotMatch(d({}), /class="pg"/); assert.match(d({}), /No earlier run/);
+});
+test('tasks: three steps, none invented', () => {
+  const h = p => E.tasks({ tasks: [{ app: 'Fork Labels', t: 'x', p, phase: 'beta', s: '' }] }, 'All');
+  assert.match(h(50), /aria-valuenow="1"/); assert.match(h(90), /aria-valuenow="2"/); assert.match(h(0), /aria-valuenow="0"/); assert.doesNotMatch(h(100), /class="ps"/);
 });

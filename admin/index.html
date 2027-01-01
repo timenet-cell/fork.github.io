@@ -409,6 +409,8 @@ main:has(#v-dash:not(.hidden)){padding-top:max(14px,env(safe-area-inset-top))}
 .ec .dt .g{display:block;font-size:14px;font-weight:600;color:var(--text);margin:12px 0 2px 22px}
 .ec .hr{padding:18px 16px}.ec .hr b{font:700 22px/1.2 var(--display);letter-spacing:-.3px}.ec .hr p{color:var(--muted);font-size:15px;margin:3px 0 14px}
 .ec .hr .pg{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ec .hr .pg i{display:block;height:100%;background:var(--red);border-radius:4px}
+.ec .r .pg{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}.ec .r .pg i{display:block;height:100%;background:var(--red);border-radius:3px}
+.ec .ps{display:flex;gap:4px;margin-top:8px}.ec .ps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
 .ec .sg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.ec .sg::-webkit-scrollbar{display:none}
 .ec .sg button{all:unset;box-sizing:border-box;flex:none;cursor:pointer;padding:12px 15px;border-radius:22px;background:var(--card);font:500 15px/1.3 var(--sans);white-space:nowrap}.ec .sg button.on{background:var(--red);color:#fff}
 .ec .k{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ec .k div{background:var(--card);border-radius:16px;padding:14px 16px}.ec .k b{display:block;font:700 28px/1.2 var(--display);letter-spacing:-.5px}.ec .k span{color:var(--muted);font-size:14px}
@@ -429,7 +431,7 @@ main:has(#v-dash:not(.hidden)){max-width:1360px;margin:0;padding:26px 36px 48px 
 }
 @media print{.tb,.ec,.volta,#sub-t{display:none!important}}
 </style>
-<script src="ecras.js?v=2"></script>
+<script src="ecras.js?v=3"></script>
 <script>
 // Aparencia Light / Dark / System, como o menu Appearance das apps (guardada so neste browser; sem escolha = System)
 (function(){
@@ -475,6 +477,9 @@ main:has(#v-dash:not(.hidden)){max-width:1360px;margin:0;padding:26px 36px 48px 
   <section id="v-dash" class="hidden">
     <div id="err" class="msg" role="status" aria-live="polite"></div>
     <div class="ec" id="e-overview"></div>
+    <div class="ec hidden" id="e-builds"></div>
+    <div class="ec hidden" id="e-tasks"></div>
+    <div class="ec hidden" id="e-people"></div>
     <div class="ec hidden" id="e-more">
       <h1>More</h1>
       <div id="more-l"></div>
@@ -1119,7 +1124,7 @@ for (const b of document.querySelectorAll('.ar-seg button')) b.addEventListener(
 });
 $('ar-q').addEventListener('input', arTabela);
 
-// O ecra unico e o More vivem em ecras.js; aqui so se le o ficheiro privado.
+// Os cinco ecras (Overview, Builds, Tasks, People, More) vivem em ecras.js; aqui so se le o ficheiro privado.
 let stData = null;
 async function estado() {
   let falha = '';
