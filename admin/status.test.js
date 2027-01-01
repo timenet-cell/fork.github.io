@@ -61,3 +61,8 @@ test('tasks: three steps, none invented', () => {
   const h = p => E.tasks({ tasks: [{ app: 'Fork Labels', t: 'x', p, phase: 'beta', s: '' }] }, 'All');
   assert.match(h(50), /aria-valuenow="1"/); assert.match(h(90), /aria-valuenow="2"/); assert.match(h(0), /aria-valuenow="0"/); assert.doesNotMatch(h(100), /class="ps"/);
 });
+test('tasks are short topics, and a paused one never reads as being made', () => {
+  for (const t of data.tasks) if (t.p < 100) assert.ok(t.t.length <= 40, t.t);
+  const d = { installed: {}, tasks: [{ app: 'Fork Labels', t: 'x', p: 50, phase: 'beta', s: '', paused: true }] };
+  assert.match(E.tasks(d, 'All'), /Paused, waiting for the quota/); assert.doesNotMatch(texto(E.overview(d)), /Now: x/);
+});

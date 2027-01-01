@@ -42,7 +42,7 @@
   // barras: uma parte de um todo que se conta, ou passos. Nunca uma percentagem inventada
   const barra = (n, tot, diz, cor) => `<span class="pg" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${n}" aria-label="${esc(diz)}"><i style="width:${tot ? Math.round(100 * n / tot) : 0}%${cor ? ';background:' + cor : ''}"></i></span>`;
   const passos = (n, tot, diz, cor) => `<span class="ps" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${n}" aria-label="${esc(diz)}">${Array.from({ length: tot }, (_, i) => `<i${i < n ? ` style="background:${cor}"` : ''}></i>`).join('')}</span>`;
-  const passo = t => t.p >= 100 ? 3 : t.p >= 75 ? 2 : t.p > 0 ? 1 : 0, PASSO = ['Not started', 'Being written', 'Written, waits for the build', 'In the app'];
+  const passo = t => t.p >= 100 ? 3 : t.p >= 75 ? 2 : t.p > 0 ? 1 : 0, diz = t => t.paused ? 'Paused, waiting for the quota' : PASSO[passo(t)], PASSO = ['Not started', 'Being written', 'Written, waits for the build', 'In the app'];
   // uma compilacao nao diz em que ponto vai: a barra e o tempo que leva contra o que costuma levar, e para em 95% ate acabar
   function tempo(x, agora) {
     const s = Math.max(0, (agora - new Date(x.since)) / 1000);
@@ -59,17 +59,17 @@
   function partes(d, app) {
     const t = (d.tasks || []).filter(x => x.app === app && x.phase === 'beta').sort((a, b) => (a.prio ?? 9) - (b.prio ?? 9));
     return [
-      ['Being made now', t.filter(x => x.p > 0 && x.p < 90)], ['Finished, comes in the next build', t.filter(x => x.p >= 90 && x.p < 100)],
+      ['Being made now', t.filter(x => x.p > 0 && x.p < 90 && !x.paused)], ['Paused, waiting for the quota', t.filter(x => x.p > 0 && x.p < 90 && x.paused)], ['Finished, comes in the next build', t.filter(x => x.p >= 90 && x.p < 100)],
       ['Not started', t.filter(x => x.p === 0 && !fora(x))], ['Needs a test on real equipment', t.filter(fora)], ['Done', t.filter(x => x.p >= 100)],
     ].filter(x => x[1].length);
   }
-  const detalhe = p => `<div class="dt">${p.map(([t, x]) => `<b class="g">${esc(t)}</b>${x.map(y => linha(y.t)).join('')}`).join('') || linha('Nothing listed yet.')}</div>`;
+  const detalhe = p => `<div class="dt">${p.map(([t, x]) => `<b class="g">${esc(t)}</b>${t === 'Done' ? linha(x.length + (x.length === 1 ? ' task' : ' tasks')) : x.map(y => linha(y.t)).join('')}`).join('') || linha('Nothing listed yet.')}</div>`;
   function linhaApp(d, app, nome) {
     const p = partes(d, app), i = (d.installed || {})[app], c = d.control, k = c ? Number(num(c.build)) || 0 : 0, n = Math.max(k, d.next || 0), falta = p.filter(x => x[0] !== 'Done').reduce((k, x) => k + x[1].length, 0);
     const ja = p.find(x => x[0] === 'Being made now');
     const tot = p.reduce((k, x) => k + x[1].length, 0);
     const nova = i && n > Number(i) ? `${n} is ${c && c.running && k === n ? 'being tested' : 'next'}. ` : '';
-    return `<details><summary class="r ch">${sq(app)}<div>${esc(nome || app)}<small>${esc(nova + (falta && tot ? `${tot - falta} of ${tot} done. ` : '') + (ja ? 'Now: ' + ja[1][0].t : falta ? falta + ' to finish' : 'Nothing left to finish'))}</small>${tot ? barra(tot - falta, tot, `${tot - falta} of ${tot} done`, COR[app]) : ''}</div>${i ? `<em>${esc(i)}</em>` : ''}</summary>${detalhe(p)}</details>`;
+    return `<details><summary class="r ch">${sq(app)}<div>${esc(nome || app)}<small>${esc(nova + (falta && tot ? `${tot - falta} of ${tot} done. ` : '') + (ja ? 'Now: ' + ja[1][0].t : falta ? '' : 'Nothing left to finish'))}</small>${tot ? barra(tot - falta, tot, `${tot - falta} of ${tot} done`, COR[app]) : ''}</div>${i ? `<em>${esc(i)}</em>` : ''}</summary>${detalhe(p)}</details>`;
   }
   function seed(d) {
     const s = d.seed, p = detalhe(partes(d, 'Fork Network'));
@@ -109,13 +109,13 @@
     const da = t => app === 'All' || t.app === app, todas = (d.tasks || []).filter(da), ab = abertas(d).filter(da);
     const fora = t => String(t.s || '').includes('outside this computer');
     const grupos = [
-      ['In progress', ab.filter(curso)], ['Ready for the next build', ab.filter(pronta)], ['Next in the queue', ab.filter(t => t.p === 0 && !fora(t))],
-      ['Needs a test outside this computer', ab.filter(fora)], ['Done', todas.filter(t => t.phase === 'beta' && t.p >= 100), true], ['For later', todas.filter(t => t.phase !== 'beta'), true],
+      ['In progress', ab.filter(t => curso(t) && !t.paused)], ['Paused, waiting for the quota', ab.filter(t => curso(t) && t.paused)], ['Ready for the next build', ab.filter(pronta)], ['Next in the queue', ab.filter(t => t.p === 0 && !fora(t))],
+      ['Needs a test outside this computer', ab.filter(fora)], ['For later', todas.filter(t => t.phase !== 'beta'), true],
     ].filter(x => x[1].length);
-    const l = x => x.slice().sort((a, b) => (a.prio ?? 9) - (b.prio ?? 9)).map(t => fila(sq(t.app), t.t, t.phase === 'beta' && passo(t) < 3 ? PASSO[passo(t)] : t.app, '', '', t.phase === 'beta' && passo(t) < 3 ? passos(passo(t), 3, PASSO[passo(t)], COR[t.app]) : ''));
+    const l = x => x.slice().sort((a, b) => (a.prio ?? 9) - (b.prio ?? 9)).map(t => fila(sq(t.app), t.t, '', '', '', t.phase === 'beta' && passo(t) < 3 ? passos(passo(t), 3, diz(t), COR[t.app]) : ''));
     const n = a => abertas(d).filter(t => a === 'All' || t.app === a).length;
     const filtros = ['All', ...APPS].map(a => `<button type="button" data-f="${esc(a)}" class="${a === app ? 'on' : ''}" aria-pressed="${a === app}">${esc(a.replace('Fork ', ''))} ${n(a)}</button>`).join('');
-    return `<h1>Tasks<small>${ab.length} open</small></h1><div class="sg" role="group" aria-label="App">${filtros}</div>` +
+    return `<h1>Tasks<small>${ab.length} open · ${todas.filter(t => t.phase === 'beta' && t.p >= 100).length} done</small></h1><div class="sg" role="group" aria-label="App">${filtros}</div>` +
       (grupos.length ? grupos.map(([t, x, fecha]) => fecha
         ? `<div class="c" style="margin-top:22px"><details><summary class="r ch"><div>${esc(t)}</div><em>${x.length}</em></summary>${l(x).join('')}</details></div>`
         : h3(t, x.length) + cartao(l(x))).join('') : vazio('No tasks.'));
