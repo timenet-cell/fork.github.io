@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Fork Labels</title>
+<style>
+/* as cores vêm das Settings da app (uma paleta por label), como nas páginas antigas */
+:root{--bg:#0d0d12;--surface:#1c1c22;--text:#f2f2f5;--accent:#0A84FF;--on-accent:#000;
+  --border:color-mix(in srgb,var(--text) 14%,transparent);--text2:color-mix(in srgb,var(--text) 72%,var(--bg));
+  --text3:color-mix(in srgb,var(--text) 50%,var(--bg));--green:#30D158;--red:#FF453A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{min-height:100dvh;color:var(--text);display:flex;justify-content:center;font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;padding:max(28px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+#app{width:100%;max-width:560px}
+header{display:flex;gap:10px;align-items:center;margin-bottom:18px;font-size:22px;font-weight:700}
+header img{height:46px;max-width:280px;object-fit:contain}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--accent)}
+h1{font-size:26px;margin-bottom:8px}h2{font-size:16px;margin:24px 0 6px}h3{margin:16px 0 8px}
+p,li{color:var(--text2)}ul{padding-left:20px}a{color:var(--accent);cursor:pointer}
+.sub,.lead{color:var(--text2);margin:6px 0 18px;white-space:pre-line}
+label{display:block;font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin:16px 0 6px}
+input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:16px}
+input[type=checkbox]{width:20px;height:20px}
+textarea{min-height:90px;resize:vertical}
+.chk{display:flex;gap:10px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text)}
+.drop{display:block;border:1.5px dashed var(--border);border-radius:14px;padding:18px 16px;text-align:center;background:var(--surface);text-transform:none;letter-spacing:0;font-size:14px;color:var(--text2)}
+.drop small{display:block;color:var(--text3);margin-top:4px}
+button.go{width:100%;margin-top:22px;padding:14px;border:none;border-radius:12px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button.ghost,button.add,button.tab{background:none;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;margin-top:8px}
+.tabs{display:flex;gap:6px}.tab{flex:1}.tab.on{background:var(--accent);color:var(--on-accent)}
+.note{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0}
+.help,.hint,.fine,.warn{font-size:12px;color:var(--text3);margin-top:6px}
+.err{color:var(--red);font-size:14px;margin-top:12px;min-height:1.2em}.ok{color:var(--green)}
+.bar{height:6px;border-radius:3px;background:var(--surface);margin-top:12px;overflow:hidden;display:none}.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.hp{position:absolute;left:-5000px}
+.trk,.li{display:block;border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:12px;margin-top:8px}
+.t1{display:flex;justify-content:space-between;gap:10px}.wait{color:var(--text3);font-size:13px}.wait.todo{color:var(--accent)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text3);margin-top:6px}.steps .now{color:var(--accent);font-weight:700}.steps .done{color:var(--green)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.art img{max-width:100%;border-radius:12px}.text{white-space:pre-wrap;color:var(--text2)}
+.photos{display:flex;gap:10px;flex-wrap:wrap}.ph{width:110px}.ph img{width:110px;height:150px;object-fit:cover;border-radius:10px}
+.done-page{text-align:center;padding:60px 0}
+</style></head><body>
+<div id="app"><p class="lead">Loading data…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="label.js"></script>
+<script>
+const SUPABASE_URL = "https://bxxscrkhcqdxgdhiuuoa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iHR-1zNUsvPyL1czbALDmA_zCTW8Pd7";  // chave publica, como no index.html
+const $ = id => document.getElementById(id), L = ForkLabel, app = $('app');
+let onde = null, net = null, pagina = null, urls = [];
+const sb = window.supabase && supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+// a presenca entre os dois: a oferta vai para o canal da porta (so se escreve), a resposta vem num canal sorteado
+const sinais = {
+  ouve: (conn, recebe) => new Promise((ok, falha) => {
+    const c = sb.channel('visit:' + conn, { config: { private: true } });
+    for (const ev of ['answer', 'ice', 'bye']) c.on('broadcast', { event: ev }, ({ payload }) => recebe(payload));
+    c.subscribe(s => { if (s === 'SUBSCRIBED') ok(() => sb.removeChannel(c)); else if (s === 'CHANNEL_ERROR') falha(new Error(s)); });
+  }),
+  envia: (porta, s) => fetch(SUPABASE_URL + '/realtime/v1/api/broadcast', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+    body: JSON.stringify({ messages: [{ topic: 'door:' + porta, event: s.kind, private: true, payload: s }] }) }),
+};
+const mostra = html => { urls.forEach(URL.revokeObjectURL); urls = []; app.innerHTML = html; };
+const url = blob => { const u = URL.createObjectURL(blob); urls.push(u); return u; };
+const erro = t => { const e = $('err'); if (e) e.textContent = t || ''; };
+function falhou(e) { mostra(`<p class="lead">${L.esc(e && e.message || L.DESLIGADO)}</p><button class="ghost" onclick="abre()">Try again</button>`); net = null; }
+
+async function abre() {
+  onde = L.le(location.hash);
+  if (!onde) return mostra('<p class="lead">This link is not valid.</p>');
+  if (onde.publica) return location.replace(onde.publica === 'privacy' ? '/privacy/' : '/');
+  mostra('<p class="lead">Loading data…</p>');
+  try {
+    net ||= await L.liga({ porta: onde.porta, sinais, cria: () => new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }) });
+    await carrega(onde.link);
+  } catch (e) { falhou(e); }
+}
+
+async function carrega(link) {
+  let d = await net.canal.json('/g/page', { link });
+  if (d.ok && d.view === 'goto') { link = d.goto; d = await net.canal.json('/g/page', { link }); }
+  if (!d.ok) return mostra(`<p class="lead">${L.esc(d.error)}</p>`);
+  pagina = { link, d };
+  const t = d.theme, r = document.documentElement.style;
+  for (const [k, v] of [['bg', t.bg], ['surface', t.surface], ['text', t.text], ['accent', t.accent], ['on-accent', t.on_accent]]) r.setProperty('--' + k, v);
+  mostra(L.desenha(d));
+  liga_pagina(link, d);
+}
+
+const imagem = async (el, what) => { const b = await net.canal.ficheiro(pagina.link, what); if (b && el) { el.src = url(b); if (what === 'logo' && pagina.d.theme.dark) el.style.filter = 'invert(1)'; } };
+
+async function baixa(what, nome, botao) {
+  const antes = botao.textContent; botao.disabled = true; botao.textContent = 'Preparing…';
+  try {
+    const b = await net.canal.ficheiro(pagina.link, what);
+    if (!b) throw new Error('Not available');
+    const a = document.createElement('a'); a.href = url(b); a.download = nome; a.click();
+  } catch (e) { erro(e.message); }
+  botao.disabled = false; botao.textContent = antes;
+}
+
+const manda = async (rota, corpo) => { const r = await net.canal.json(rota, Object.assign({ link: pagina.link }, corpo)); if (!r.ok) throw new Error(r.error || 'Something went wrong — please try again.'); return r; };
+async function sobe(campos) {
+  const bar = $('bar'), fill = $('barfill'), ids = [], total = campos.reduce((n, c) => n + c[1].size, 0);
+  let feito = 0;
+  if (bar) bar.style.display = 'block';
+  for (const [campo, f] of campos) {
+    ids.push(await net.canal.sobe(pagina.link, campo, f, p => { if (fill) fill.style.width = (100 * (feito + p * f.size) / total) + '%'; }));
+    feito += f.size;
+  }
+  return ids;
+}
+const v = id => ($(id) ? $(id).value.trim() : '');
+const um = id => $(id) && $(id).files[0];
+
+async function envia(f, d) {
+  const kind = f.dataset.kind;
+  if (kind === 'data' || kind === 'codata') {
+    const values = {}; f.querySelectorAll('input').forEach(i => values[i.id] = i.value);
+    await manda(kind === 'data' ? '/g/artist-data' : '/g/coartist-data', { values });
+  } else if (kind === 'confirm') await manda('/g/confirm', {});
+  else if (kind === 'send') {
+    const ficheiros = [...$('pick').files];
+    const coartists = [...document.querySelectorAll('#co-list .corow')].map(r => ({ name: r.querySelector('.n').value.trim(), email: r.querySelector('.e').value.trim() }));
+    const campos = { artist: v('artist'), first_name: v('first'), email: v('email'), title: v('title'), message: v('message'), website: v('website'), multi: $('multi').checked, coartists: $('multi').checked ? coartists : [] };
+    const mau = L.confereDemo(campos, ficheiros, d.max_mb) || (ficheiros.length > d.max_files ? `Up to ${d.max_files} files.` : '');
+    if (mau) throw new Error(mau);
+    const r = await manda('/g/submit-demo', Object.assign(campos, { uploads: await sobe(ficheiros.map(x => ['demo', x])) }));
+    return mostra(`<div class="done-page"><h2>Thank you!</h2><p>Your demo reached ${L.esc(d.label.name)}. If it's a fit, we'll be in touch.</p>${r.coartists ? '<p>We\'ve emailed everyone you named to confirm the track — it goes ahead once they all confirm.</p>' : ''}</div>`);
+  } else if (kind === 'wav' || kind === 'zip') {
+    const campos = kind === 'wav' ? [...f.querySelectorAll('input[data-track]')].filter(i => i.files[0]).map(i => ['track_' + i.dataset.track, i.files[0]]) : um('zip') ? [['zip', um('zip')]] : [];
+    if (!campos.length) throw new Error(kind === 'wav' ? 'Choose at least one .wav.' : 'Choose a .zip file.');
+    const r = await manda('/g/send-files', { kind, uploads: await sobe(campos) });
+    return mostra(`<div class="done-page"><h2>Thank you!</h2><p>Received: ${L.esc(r.saved.join(', '))}.</p></div>`);
+  } else {
+    const campos = [[kind === 'artwork' ? 'artwork' : 'file', um('file')], ['reference', um('reference')], ['artist_master', um('artist_master')]].filter(c => c[1]);
+    if (!campos.length) throw new Error('Choose a file.');
+    await manda('/g/send-files', { uploads: await sobe(campos), track_name: v('track_name'), mix_name: v('mix_name') });
+    if (kind === 'artwork') return mostra('<div class="done-page"><h2>Thank you!</h2></div>');
+  }
+  await carrega(pagina.link);
+}
+
+function liga_pagina(link, d) {
+  if (d.logo) imagem($('logo'), 'logo');
+  if (d.art) imagem($('art'), 'art');
+  app.querySelectorAll('img[data-photo]').forEach(i => imagem(i, 'photo:' + i.dataset.photo));
+  app.querySelectorAll('[data-go]').forEach(a => a.onclick = () => carrega(a.dataset.go).catch(falhou));
+  app.querySelectorAll('[data-get]').forEach(b => b.onclick = () => baixa(b.dataset.get, b.dataset.name, b));
+  app.querySelectorAll('[data-play]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const x = await net.canal.ficheiro(link, `master:${b.dataset.play}:play`);
+    b.disabled = false; if (x) { const a = new Audio(url(x)); a.controls = true; b.replaceWith(a); a.play(); }
+  });
+  app.querySelectorAll('form[data-kind]').forEach(f => f.onsubmit = async ev => {
+    ev.preventDefault(); erro('');
+    const b = f.querySelector('button.go'); if (b) b.disabled = true;
+    try { await envia(f, d); } catch (e) { erro(e.message); if (b) b.disabled = false; }
+  });
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    app.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+    $('f').hidden = b.dataset.tab !== 'wav'; $('z').hidden = b.dataset.tab !== 'zip';
+  });
+  const resposta = app.querySelector('.answer');
+  if (resposta) resposta.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    const ok = b.dataset.a === 'yes', caixa = $('reason-box');
+    if (!ok && caixa.hidden) { caixa.hidden = false; $('reason').focus(); return; }
+    if (!ok && !v('reason')) return erro('Please tell us why.');
+    try { await manda(resposta.dataset.kind === 'master' ? '/g/master-answer' : '/g/review-answer', { ok, reason: ok ? '' : v('reason') }); await carrega(link); } catch (e) { erro(e.message); }
+  });
+  if ($('multi')) {
+    const mais = () => {
+      const n = document.querySelectorAll('#co-list .corow').length;
+      if (n >= 5) return;
+      const r = document.createElement('div'); r.className = 'corow';
+      r.innerHTML = `<label>Person ${n + 2} — first name</label><input class="n" autocomplete="off"><label>Email</label><input class="e" type="email" autocomplete="off"><button type="button" class="ghost">Remove</button>`;
+      r.querySelector('button').onclick = () => r.remove();
+      $('co-list').appendChild(r);
+    };
+    $('multi').onchange = () => { const on = $('multi').checked; $('co').hidden = !on; $('multi-hint').hidden = !on; if (on && !document.querySelector('.corow')) mais(); };
+    $('co-add').onclick = mais;
+  }
+  const guardaBio = async () => { await manda('/g/bio', { bio: $('bio').value }); $('bio-ok').textContent = '✓ Saved'; };
+  if ($('bio-save')) $('bio-save').onclick = () => guardaBio().catch(e => erro(e.message));
+  if ($('promo-done')) $('promo-done').onclick = async () => { try { await guardaBio(); await manda('/g/promo-done', {}); await carrega(link); } catch (e) { erro(e.message); } };
+  if ($('photo')) $('photo').onchange = async () => {
+    try { if ($('bio').value) await guardaBio(); await manda('/g/photo', { uploads: await sobe([['photo', um('photo')]]) }); await carrega(link); } catch (e) { erro(e.message); }
+  };
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('Remove this photo?')) return;
+    try { await manda('/g/photo-remove', { id: +b.dataset.del }); await carrega(link); } catch (e) { erro(e.message); }
+  });
+}
+
+window.addEventListener('hashchange', abre);
+abre();
+</script>
+</body></html>
