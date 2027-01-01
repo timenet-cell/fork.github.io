@@ -25,6 +25,9 @@ test('a newer build is announced only when there is one', () => {
   const d = (i, running) => texto(E.overview({ installed: { 'Fork Music': i }, control: { build: 'D9', running } }));
   assert.match(d('8', true), /9 is being tested/); assert.match(d('8', false), /9 is next/); assert.doesNotMatch(d('9', true), /being tested|is next/);
 });
+test('the next build is the one being prepared, not the last one tested', () => {
+  assert.match(texto(E.overview({ installed: { 'Fork Music': '8' }, next: 10, control: { build: 'D9' } })), /10 is next/);
+});
 test('seed: the figures come from the measurement', () => {
   assert.match(texto(E.overview({ seed: { times: [3, 700, 5200] } })), /2 of 3 connections in under 1 s The slowest took 5.2 s/);
   assert.match(texto(E.overview({ seed: { times: [3, 700] } })), /All 2 connections in 0.7 s/);

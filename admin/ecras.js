@@ -45,9 +45,9 @@
   }
   const detalhe = p => `<div class="dt">${p.map(([t, x]) => `<b class="g">${esc(t)}</b>${x.map(y => linha(y.t)).join('')}`).join('') || linha('Nothing listed yet.')}</div>`;
   function linhaApp(d, app, nome) {
-    const p = partes(d, app), i = (d.installed || {})[app], c = d.control, n = c && Number(num(c.build)), falta = p.filter(x => x[0] !== 'Done').reduce((k, x) => k + x[1].length, 0);
+    const p = partes(d, app), i = (d.installed || {})[app], c = d.control, k = c ? Number(num(c.build)) || 0 : 0, n = Math.max(k, d.next || 0), falta = p.filter(x => x[0] !== 'Done').reduce((k, x) => k + x[1].length, 0);
     const ja = p.find(x => x[0] === 'Being made now');
-    const nova = i && n > Number(i) ? `${n} is ${c.running ? 'being tested' : 'next'}. ` : '';
+    const nova = i && n > Number(i) ? `${n} is ${c && c.running && k === n ? 'being tested' : 'next'}. ` : '';
     return `<details><summary class="r ch">${sq(app)}<div>${esc(nome || app)}<small>${esc(nova + (ja ? 'Now: ' + ja[1][0].t : falta ? falta + ' to finish' : 'Nothing left to finish'))}</small></div>${i ? `<em>${esc(i)}</em>` : ''}</summary>${detalhe(p)}</details>`;
   }
   function seed(d) {
