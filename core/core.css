@@ -1,0 +1,92 @@
+/* Cores fechadas a 24-12: cinzento puro igual em todas as apps, e so o realce muda (theme.rs, gera.py). */
+:root{
+  --bg:#F2F2F2;--card:#fff;--text:#141414;--muted:#5C5C5C;--line:#DEDEDE;
+  --studio:#0A6CFF;--music:#00B85C;--labels:#6D28D9;--manager:#F59300;--events:#E5232B;--core:#141414;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+.g{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+header{padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+a:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:4px}
+.logo{display:inline-flex;align-items:center;gap:8px;font:600 17px/1 var(--display);color:var(--text);text-decoration:none}
+.logo .g{width:26px;height:26px}
+h1{font:700 clamp(38px,6vw,68px)/1.03 var(--display);letter-spacing:-.035em;margin:44px 0 14px;text-wrap:balance}
+.lede{font-size:clamp(17px,1.8vw,20px);color:var(--muted);margin:0;max-width:36em}
+section{margin-top:clamp(64px,9vw,104px)}
+h2{font:700 clamp(26px,3.2vw,38px)/1.1 var(--display);letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 28px;max-width:40em}
+h3{font:600 17px/1.3 var(--display);margin:0}
+p{margin:0}
+[data-a=studio]{--c:var(--studio)}[data-a=music]{--c:var(--music)}[data-a=labels]{--c:var(--labels)}
+[data-a=manager]{--c:var(--manager)}[data-a=events]{--c:var(--events)}[data-a=core]{--c:var(--core)}
+
+.who{display:flex;align-items:center;gap:6px;color:var(--c);margin:0 0 16px -4px}
+.who .g{width:26px;height:26px}
+.who span{font-size:14px;color:var(--muted)}
+footer{margin:88px 0 36px;color:var(--muted);font-size:14px}
+
+@media (max-width:900px){h1{margin-top:28px}}
+
+/* os fluxos desenhados: caixas na posicao certa e linhas por baixo; no telemovel, uma lista de cima para baixo */
+.flow{position:relative;margin-top:28px}
+.flow>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.flow path{fill:none;stroke-width:2;stroke:var(--c)}
+.flow path.plan{stroke-dasharray:5 6}
+.flow marker path{fill:var(--c);stroke:none}
+.nd{position:absolute;background:var(--card);border-radius:14px;padding:13px 14px 15px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.nd .who{margin:0 0 7px -3px}
+.nd .who .g{width:20px;height:20px}
+.nd .who span{font-size:13px}
+.nd h3{font-size:15.5px;line-height:1.25}
+.nd p{font-size:14px;line-height:1.4;color:var(--muted);margin-top:3px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 28px;color:var(--muted);font-size:15px;margin:22px 0 0;padding:0;list-style:none}
+.legend svg{width:38px;height:8px;margin-right:9px;vertical-align:middle}
+.stack .nd{position:relative}
+.stack .ln{height:34px;margin-left:26px;border-left:2px solid var(--c);display:flex;align-items:center;padding-left:14px;font-size:14px;color:var(--muted)}
+.stack .ln.plan{border-left-style:dashed}
+
+
+/* o registo de uma faixa: cada app liga a sua linha */
+.registo{margin-top:48px;display:grid;gap:0}
+.lin,.capa,.pe{display:grid;grid-template-columns:250px minmax(40px,1fr) minmax(0,560px)}
+.capa p,.em,.pe::after{grid-column:3;background:var(--text);color:#fff;padding:0 36px}
+.capa p{border-radius:18px 18px 0 0;padding-top:30px;padding-bottom:22px;font:700 clamp(28px,3.6vw,42px)/1.1 var(--display);letter-spacing:-.03em}
+.pe::after{content:"";height:20px;border-radius:0 0 18px 18px}
+.lin{align-items:stretch}
+.de{background:var(--card);border-radius:14px;padding:12px 14px 14px;margin:6px 0;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.de .who{margin:0 0 6px -3px;gap:2px}.de .who i{color:var(--c)}.de .who .g{width:20px;height:20px}.de .who span{font-size:13px;margin-left:4px}
+.de h3{font-size:15.5px;line-height:1.25}.de p{font-size:14px;color:var(--muted);margin-top:2px}
+.fio{align-self:center;border-top:2px solid var(--c);margin-right:11px;position:relative}
+.fio.plan{border-top-style:dashed}
+.fio::after{content:"";position:absolute;right:-10px;top:-7px;border:6px solid transparent;border-left:10px solid var(--c);border-right:0}
+.em{display:flex;flex-direction:column;justify-content:center;position:relative}
+.em::before{content:"";position:absolute;left:36px;right:36px;top:0;border-top:1px solid #3A3A3A}
+.em b{font-size:18px;font-weight:600}.em span{color:#BDBDBD}
+
+.vinte{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.caixas{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.vinte i{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border-radius:22%;background:var(--text);color:#fff;border:2px solid var(--text)}
+.vinte i .g{width:72%;height:72%}
+.vinte i.sem{background:none;color:#767676;border:2px dashed #9A9A9A}
+.vinte p{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:16px}
+.vinte p i{width:16px;flex:none}.vinte p i.sem{margin-left:16px}
+
+.passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.passos li{background:var(--card);border-radius:16px;padding:22px 22px 26px}
+.passos li:first-child{background:none;border:2px dashed #9A9A9A;padding:20px 20px 24px}
+.passos p{color:var(--muted);margin-top:4px}
+.passos .fim{background:var(--text);color:#fff}.passos .fim p{color:#BDBDBD}
+.legend{margin-top:56px}
+
+@media (max-width:900px){
+  .registo{margin-top:32px}
+  .lin,.capa,.pe{grid-template-columns:118px 26px minmax(0,1fr)}
+  .capa p,.em,.pe::after{padding-left:16px;padding-right:12px}
+  .em::before{left:16px;right:12px}
+  .em b{font-size:16px}.em span{font-size:14px;line-height:1.35}
+  .de{padding:10px 10px 12px}.de p{display:none}
+  .passos{grid-template-columns:1fr}
+}
