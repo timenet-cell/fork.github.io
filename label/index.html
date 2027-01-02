@@ -44,15 +44,16 @@ button.ghost,button.add,button.tab{background:none;border:1px solid var(--border
 </style></head><body>
 <div id="app"><p class="lead">Loading data…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
-<script src="label.js"></script>
+<script src="label.js?v=2"></script>
+<script src="box.js?v=2"></script>
 <script>
 const SUPABASE_URL = "https://bxxscrkhcqdxgdhiuuoa.supabase.co";
 const SUPABASE_KEY = "sb_publishable_iHR-1zNUsvPyL1czbALDmA_zCTW8Pd7";  // chave publica, como no index.html
 const $ = id => document.getElementById(id), L = ForkLabel, app = $('app');
-let onde = null, net = null, pagina = null, urls = [];
+let onde = null, net = null, direta = null, hosts = null, pagina = null, urls = [], sujo = false, envios = new Map(), rascunho = null;
 const sb = window.supabase && supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
 // a presenca entre os dois: a oferta vai para o canal da porta (so se escreve), a resposta vem num canal sorteado
-const sinais = {
+const sinais = window.FORK_SINAIS || {
   ouve: (conn, recebe) => new Promise((ok, falha) => {
     const c = sb.channel('visit:' + conn, { config: { private: true } });
     for (const ev of ['answer', 'ice', 'bye']) c.on('broadcast', { event: ev }, ({ payload }) => recebe(payload));
@@ -61,53 +62,96 @@ const sinais = {
   envia: (porta, s) => fetch(SUPABASE_URL + '/realtime/v1/api/broadcast', { method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
     body: JSON.stringify({ messages: [{ topic: 'door:' + porta, event: s.kind, private: true, payload: s }] }) }),
+  // alguns computadores da rede para ESTA porta (nunca a lista toda)
+  hosts: async porta => { const r = await sb.rpc('door_hosts', { p_door: porta }); if (r.error) throw new Error('No computer is available right now. Please try again later.'); return r.data || []; },
 };
+const cria = window.FORK_CRIA || (() => new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }));
 const mostra = html => { urls.forEach(URL.revokeObjectURL); urls = []; app.innerHTML = html; };
 const url = blob => { const u = URL.createObjectURL(blob); urls.push(u); return u; };
 const erro = t => { const e = $('err'); if (e) e.textContent = t || ''; };
-function falhou(e) { mostra(`<p class="lead">${L.esc(e && e.message || L.DESLIGADO)}</p><button class="ghost" onclick="abre()">Try again</button>`); net = null; }
+function falhou(e) { mostra(`<p class="lead">${L.esc(e && e.message || 'This page is not available right now. Please try again later.')}</p><button class="ghost" onclick="abre()">Try again</button>`); }
+const ligaDireta = () => { direta = L.liga({ porta: onde.porta, sinais, cria }).then(n => net = n, () => null); return direta; };
 
 async function abre() {
   onde = L.le(location.hash);
   if (!onde) return mostra('<p class="lead">This link is not valid.</p>');
   if (onde.publica) return location.replace(onde.publica === 'privacy' ? '/privacy/' : '/');
   mostra('<p class="lead">Loading data…</p>');
+  pagina = null; rascunho = null; envios = new Map();
+  hosts = onde.k ? ForkBox.anfitrioes({ porta: onde.porta, sinais, liga: porta => L.liga({ porta, sinais, cria, prazo: 8000 }) }) : null;
+  if (!net) ligaDireta();
+  const link = onde.link;
   try {
-    net ||= await L.liga({ porta: onde.porta, sinais, cria: () => new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }) });
-    await carrega(onde.link);
+    // a copia do enxame e a pagina; o computador da label, se responder, atualiza-a (sem apagar o que ja se escreveu)
+    const copia = hosts ? doEnxame(link) : Promise.reject(new Error('This page is not available right now. Please try again later.'));
+    const doComputador = direta.then(async n => {
+      if (!n) throw new Error('no direct');
+      if (pagina && (sujo || pagina.link !== pagina.pedido)) return;
+      await carregaDireto(link);
+    });
+    await Promise.any([copia, doComputador]).catch(e => { throw e.errors ? e.errors[0] : e; });
+    doComputador.catch(() => {});
   } catch (e) { falhou(e); }
 }
 
-async function carrega(link) {
-  let d = await net.canal.json('/g/page', { link });
-  if (d.ok && d.view === 'goto') { link = d.goto; d = await net.canal.json('/g/page', { link }); }
-  if (!d.ok) return mostra(`<p class="lead">${L.esc(d.error)}</p>`);
-  pagina = { link, d };
-  const t = d.theme, r = document.documentElement.style;
-  for (const [k, v] of [['bg', t.bg], ['surface', t.surface], ['text', t.text], ['accent', t.accent], ['on-accent', t.on_accent]]) r.setProperty('--' + k, v);
-  mostra(L.desenha(d));
-  liga_pagina(link, d);
+async function doEnxame(link) {
+  const form = await ForkBox.formulario({ hosts, porta: onde.porta, k: ForkBox.unb64(onde.k), fp: ForkBox.unb64(onde.fp), link });
+  if (pagina && pagina.direta) return;
+  desenha({ link: form.link, pedido: form.link, d: form.view, form, direta: false });
 }
 
-const imagem = async (el, what) => { const b = await net.canal.ficheiro(pagina.link, what); if (b && el) { el.src = url(b); if (what === 'logo' && pagina.d.theme.dark) el.style.filter = 'invert(1)'; } };
+async function carregaDireto(link) {
+  let d = await net.canal.json('/g/page', { link });
+  if (d.ok && d.view === 'goto') { link = d.goto; d = await net.canal.json('/g/page', { link }); }
+  if (!d.ok) { if (pagina) return; return mostra(`<p class="lead">${L.esc(d.error)}</p>`); }
+  desenha({ link, pedido: link, d, form: pagina && pagina.link === link ? pagina.form : null, direta: true });
+}
+
+/// Outra pagina (um passo, ou a mesma depois de um envio).
+async function carrega(link) {
+  rascunho = null;
+  if (net) { try { return await carregaDireto(link); } catch (e) { if (!e.ligacao) throw e; net = null; } }
+  pagina = null;
+  await doEnxame(link);
+}
+
+function desenha(x) {
+  pagina = x; sujo = false;
+  const d = x.d, t = d.theme, r = document.documentElement.style;
+  for (const [k, v] of [['bg', t.bg], ['surface', t.surface], ['text', t.text], ['accent', t.accent], ['on-accent', t.on_accent]]) r.setProperty('--' + k, v);
+  mostra(L.desenha(d));
+  liga_pagina(x.link, d);
+}
+
+// a copia do enxame deste link (para enviar quando o computador da label cai a meio)
+async function copiaDaPagina() {
+  if (pagina.form) return pagina.form;
+  if (!hosts) throw new Error(L.SEM_LIGACAO);
+  return pagina.form = await ForkBox.formulario({ hosts, porta: onde.porta, k: ForkBox.unb64(onde.k), fp: ForkBox.unb64(onde.fp), link: pagina.link });
+}
+const ficheiro = async what => {
+  if (pagina.direta && net) { try { return await net.canal.ficheiro(pagina.link, what); } catch (e) { if (!e.ligacao) throw e; net = null; } }
+  return (await copiaDaPagina()).ficheiro(what);
+};
+
+const imagem = async (el, what) => { const b = await ficheiro(what).catch(() => null); if (b && el) { el.src = url(b); if (what === 'logo' && pagina.d.theme.dark) el.style.filter = 'invert(1)'; } };
 
 async function baixa(what, nome, botao) {
   const antes = botao.textContent; botao.disabled = true; botao.textContent = 'Preparing…';
   try {
-    const b = await net.canal.ficheiro(pagina.link, what);
-    if (!b) throw new Error('Not available');
+    const b = await ficheiro(what);
+    if (!b) throw new Error('This file is not available right now. Please try again later.');
     const a = document.createElement('a'); a.href = url(b); a.download = nome; a.click();
   } catch (e) { erro(e.message); }
   botao.disabled = false; botao.textContent = antes;
 }
 
-const manda = async (rota, corpo) => { const r = await net.canal.json(rota, Object.assign({ link: pagina.link }, corpo)); if (!r.ok) throw new Error(r.error || 'Something went wrong — please try again.'); return r; };
+const progresso = p => { const bar = $('bar'), fill = $('barfill'); if (bar) bar.style.display = 'block'; if (fill) fill.style.width = (100 * p) + '%'; };
 async function sobe(campos) {
-  const bar = $('bar'), fill = $('barfill'), ids = [], total = campos.reduce((n, c) => n + c[1].size, 0);
+  const ids = [], total = campos.reduce((n, c) => n + c[1].size, 0);
   let feito = 0;
-  if (bar) bar.style.display = 'block';
   for (const [campo, f] of campos) {
-    ids.push(await net.canal.sobe(pagina.link, campo, f, p => { if (fill) fill.style.width = (100 * (feito + p * f.size) / total) + '%'; }));
+    ids.push(await net.canal.sobe(pagina.link, campo, f, p => progresso((feito + p * f.size) / total)));
     feito += f.size;
   }
   return ids;
@@ -115,42 +159,119 @@ async function sobe(campos) {
 const v = id => ($(id) ? $(id).value.trim() : '');
 const um = id => $(id) && $(id).files[0];
 
+// O mesmo envio repetido leva o mesmo numero: os anfitrioes retomam e a label nunca o conta duas vezes.
+const sidDe = ops => {
+  const chave = JSON.stringify([pagina.link, ops.map(o => [o.route, o.body, (o.files || []).map(([c, f]) => [c, f.name, f.size, f.lastModified])])]);
+  let x = envios.get(chave);
+  if (!x) envios.set(chave, x = { sid: ForkBox.hex(ForkBox.sorte(16)), p: null });
+  return x;
+};
+/// Pelo computador da label se estiver ligado; se nao (ou se cair a meio), pelo enxame, sem a pessoa repetir nada.
+async function manda(route, corpo, campos) {
+  const op = { route, body: corpo, files: campos || [] }, x = sidDe([op]);
+  if (pagina.direta && net) {
+    try {
+      const extra = { link: pagina.link, sid: x.sid };
+      if (op.files.length) extra.uploads = await sobe(op.files);
+      const r = await net.canal.json(route, Object.assign({}, corpo, extra));
+      if (!r.ok) throw new Error(r.error || 'Something went wrong — please try again.');
+      return r;
+    } catch (e) { if (!e.ligacao) throw e; net = null; }
+  }
+  return peloEnxame([op], x);
+}
+// em quantos computadores o ultimo envio esta confirmado (nunca se diz mais do que isso)
+let guardadas = 0;
+const textoCopias = n => n ? `Stored on ${n} ${n === 1 ? 'computer' : 'computers'}.${n < 3 ? ' Keeping this page open adds more copies.' : ''}` : 'Still trying… please keep this page open.';
+function copias(n) {
+  guardadas = n;
+  const e = $('copies');
+  if (e) { e.textContent = textoCopias(n); e.dataset.n = n; } else erro(textoCopias(n));
+}
+const feitoNoEnxame = (titulo, resto) => mostra(`<div class="done-page"><h2>Thank you!</h2><p>Received. ${L.esc(titulo)} gets it as soon as their computer is on.</p>${resto ? `<p>${L.esc(resto)}</p>` : ''}<p class="fine" id="copies" data-n="${guardadas}">${L.esc(textoCopias(guardadas))}</p></div>`);
+async function peloEnxame(ops, x) {
+  if (!hosts) throw new Error(L.SEM_LIGACAO);
+  const form = await copiaDaPagina();
+  for (const op of ops) await confere(op);
+  x = x || sidDe(ops);
+  x.p = x.p || await ForkBox.pacote(form, pagina.link, ops, x.sid);
+  await ForkBox.envia({ hosts, porta: onde.porta, form, p: x.p, progresso, aviso: copias, espera: window.FORK_ESPERA });
+  erro('');
+  return { ok: true, enxame: true, saved: ops.flatMap(o => (o.files || []).map(c => c[1].name)) };
+}
+
+const proporcao = async f => { try { const i = await createImageBitmap(f); return [i.width, i.height]; } catch { return null; } };
+/// O que o computador da label iria recusar diz-se antes de o envio sair daqui (ele volta a ver tudo).
+async function confere({ route, body, files }) {
+  const d = pagina.d;
+  if (route === '/g/artist-data' || route === '/g/coartist-data') {
+    const falta = d.fields.filter(([k, , r]) => r && !String(body.values[k] || '').trim()).map(f => f[1]);
+    if (falta.length) throw new Error('Please fill in: ' + falta.join(', '));
+    if (!L.EMAIL.test(String(body.values.email).trim())) throw new Error("This email doesn't look right: " + body.values.email);
+  }
+  for (const [campo, f] of files || []) {
+    if (route === '/g/submit-demo' && (!/\.mp3$/i.test(f.name) || await ForkBox.kbps(f) < 315)) throw new Error('Only MP3 at 320 kbps is accepted: ' + f.name);
+    if (campo === 'reference' && /\.mp3$/i.test(f.name) && await ForkBox.kbps(f) < 319) throw new Error('The reference MP3 must be 320 kbps. Send a 320 kbps MP3, or a WAV / AIFF.');
+    if (campo === 'photo') {
+      const m = await proporcao(f);
+      if (m && (m[0] < 1080 || m[1] < 1920 || Math.abs(m[0] / m[1] - 9 / 16) > 0.01)) throw new Error(`This photo is ${m[0]}×${m[1]} — it must be 1080×1920 or above, in 9:16 proportions (vertical).`);
+    }
+  }
+}
+
+const obrigado = () => feitoNoEnxame(pagina.d.label.name);
+const depois = async r => { if (r.enxame) obrigado(); else await carrega(pagina.link); };
+
 async function envia(f, d) {
   const kind = f.dataset.kind;
   if (kind === 'data' || kind === 'codata') {
     const values = {}; f.querySelectorAll('input').forEach(i => values[i.id] = i.value);
-    await manda(kind === 'data' ? '/g/artist-data' : '/g/coartist-data', { values });
-  } else if (kind === 'confirm') await manda('/g/confirm', {});
+    await depois(await manda(kind === 'data' ? '/g/artist-data' : '/g/coartist-data', { values }));
+  } else if (kind === 'confirm') await depois(await manda('/g/confirm', {}));
   else if (kind === 'send') {
     const ficheiros = [...$('pick').files];
     const coartists = [...document.querySelectorAll('#co-list .corow')].map(r => ({ name: r.querySelector('.n').value.trim(), email: r.querySelector('.e').value.trim() }));
     const campos = { artist: v('artist'), first_name: v('first'), email: v('email'), title: v('title'), message: v('message'), website: v('website'), multi: $('multi').checked, coartists: $('multi').checked ? coartists : [] };
     const mau = L.confereDemo(campos, ficheiros, d.max_mb) || (ficheiros.length > d.max_files ? `Up to ${d.max_files} files.` : '');
     if (mau) throw new Error(mau);
-    const r = await manda('/g/submit-demo', Object.assign(campos, { uploads: await sobe(ficheiros.map(x => ['demo', x])) }));
-    return mostra(`<div class="done-page"><h2>Thank you!</h2><p>Your demo reached ${L.esc(d.label.name)}. If it's a fit, we'll be in touch.</p>${r.coartists ? '<p>We\'ve emailed everyone you named to confirm the track — it goes ahead once they all confirm.</p>' : ''}</div>`);
+    const r = await manda('/g/submit-demo', campos, ficheiros.map(x => ['demo', x]));
+    if (r.enxame) return feitoNoEnxame(d.label.name, campos.coartists.some(c => c.email) ? `Everyone you named gets an email to confirm the track once ${d.label.name} receives it.` : '');
+    const outros = r.coartists;
+    return mostra(`<div class="done-page"><h2>Thank you!</h2><p>Your demo reached ${L.esc(d.label.name)}. If it's a fit, we'll be in touch.</p>${outros ? '<p>We\'ve emailed everyone you named to confirm the track — it goes ahead once they all confirm.</p>' : ''}</div>`);
   } else if (kind === 'wav' || kind === 'zip') {
     const campos = kind === 'wav' ? [...f.querySelectorAll('input[data-track]')].filter(i => i.files[0]).map(i => ['track_' + i.dataset.track, i.files[0]]) : um('zip') ? [['zip', um('zip')]] : [];
     if (!campos.length) throw new Error(kind === 'wav' ? 'Choose at least one .wav.' : 'Choose a .zip file.');
-    const r = await manda('/g/send-files', { kind, uploads: await sobe(campos) });
+    const r = await manda('/g/send-files', { kind }, campos);
+    if (r.enxame) return feitoNoEnxame(d.label.name, `Files: ${r.saved.join(', ')}.`);
     return mostra(`<div class="done-page"><h2>Thank you!</h2><p>Received: ${L.esc(r.saved.join(', '))}.</p></div>`);
   } else {
     const campos = [[kind === 'artwork' ? 'artwork' : 'file', um('file')], ['reference', um('reference')], ['artist_master', um('artist_master')]].filter(c => c[1]);
     if (!campos.length) throw new Error('Choose a file.');
-    await manda('/g/send-files', { uploads: await sobe(campos), track_name: v('track_name'), mix_name: v('mix_name') });
-    if (kind === 'artwork') return mostra('<div class="done-page"><h2>Thank you!</h2></div>');
+    if (kind === 'premaster' && !um('reference')) throw new Error('Add a reference track (MP3 320 kbps, or WAV / AIFF).');
+    const r = await manda('/g/send-files', { track_name: v('track_name'), mix_name: v('mix_name') }, campos);
+    if (kind === 'artwork' && !r.enxame) return mostra('<div class="done-page"><h2>Thank you!</h2></div>');
+    await depois(r);
   }
-  await carrega(pagina.link);
+}
+
+// bio e fotos sem o computador da label: juntam-se aqui e vao num so envio
+const semLabel = () => !(pagina.direta && net);
+function promoLocal(link, d) {
+  rascunho = rascunho || { bio: d.bio, fotos: [], fora: [] };
+  desenha(Object.assign({}, pagina, { d: Object.assign({}, d, { bio: rascunho.bio, photos: (pagina.form.view.photos || []).filter(p => !rascunho.fora.includes(p.id))
+    .concat(rascunho.fotos.map((f, i) => ({ id: 'novo' + i, width: f.w, height: f.h }))) }) }));
+  rascunho.fotos.forEach((f, i) => { const el = app.querySelector(`img[data-photo="novo${i}"]`); if (el) el.src = url(f.ficheiro); });
 }
 
 function liga_pagina(link, d) {
   if (d.logo) imagem($('logo'), 'logo');
+  app.addEventListener('input', () => { sujo = true; }, { once: true });
   if (d.art) imagem($('art'), 'art');
-  app.querySelectorAll('img[data-photo]').forEach(i => imagem(i, 'photo:' + i.dataset.photo));
+  app.querySelectorAll('img[data-photo]').forEach(i => { if (!i.dataset.photo.startsWith('novo')) imagem(i, 'photo:' + i.dataset.photo); });
   app.querySelectorAll('[data-go]').forEach(a => a.onclick = () => carrega(a.dataset.go).catch(falhou));
   app.querySelectorAll('[data-get]').forEach(b => b.onclick = () => baixa(b.dataset.get, b.dataset.name, b));
   app.querySelectorAll('[data-play]').forEach(b => b.onclick = async () => {
-    b.disabled = true; const x = await net.canal.ficheiro(link, `master:${b.dataset.play}:play`);
+    b.disabled = true; const x = await ficheiro(`master:${b.dataset.play}:play`).catch(() => null);
     b.disabled = false; if (x) { const a = new Audio(url(x)); a.controls = true; b.replaceWith(a); a.play(); }
   });
   app.querySelectorAll('form[data-kind]').forEach(f => f.onsubmit = async ev => {
@@ -167,7 +288,7 @@ function liga_pagina(link, d) {
     const ok = b.dataset.a === 'yes', caixa = $('reason-box');
     if (!ok && caixa.hidden) { caixa.hidden = false; $('reason').focus(); return; }
     if (!ok && !v('reason')) return erro('Please tell us why.');
-    try { await manda(resposta.dataset.kind === 'master' ? '/g/master-answer' : '/g/review-answer', { ok, reason: ok ? '' : v('reason') }); await carrega(link); } catch (e) { erro(e.message); }
+    try { await depois(await manda(resposta.dataset.kind === 'master' ? '/g/master-answer' : '/g/review-answer', { ok, reason: ok ? '' : v('reason') })); } catch (e) { erro(e.message); }
   });
   if ($('multi')) {
     const mais = () => {
@@ -181,15 +302,49 @@ function liga_pagina(link, d) {
     $('multi').onchange = () => { const on = $('multi').checked; $('co').hidden = !on; $('multi-hint').hidden = !on; if (on && !document.querySelector('.corow')) mais(); };
     $('co-add').onclick = mais;
   }
-  const guardaBio = async () => { await manda('/g/bio', { bio: $('bio').value }); $('bio-ok').textContent = '✓ Saved'; };
+  const guardaBio = async () => {
+    if (semLabel()) { await copiaDaPagina(); rascunho = rascunho || { bio: '', fotos: [], fora: [] }; rascunho.bio = $('bio').value; }
+    else await manda('/g/bio', { bio: $('bio').value });
+    $('bio-ok') && ($('bio-ok').textContent = '✓ Saved');
+  };
   if ($('bio-save')) $('bio-save').onclick = () => guardaBio().catch(e => erro(e.message));
-  if ($('promo-done')) $('promo-done').onclick = async () => { try { await guardaBio(); await manda('/g/promo-done', {}); await carrega(link); } catch (e) { erro(e.message); } };
+  if ($('promo-done')) $('promo-done').onclick = async () => {
+    const botao = $('promo-done'); botao.disabled = true; erro('');
+    try {
+      await guardaBio();
+      if (!semLabel()) { await manda('/g/promo-done', {}); return await carrega(link); }
+      const n = (pagina.form.view.photos || []).length - rascunho.fora.length + rascunho.fotos.length;
+      if (!rascunho.bio.trim() || n < 2) throw new Error('Please add your bio and at least 2 photos.');
+      await peloEnxame([{ route: '/g/bio', body: { bio: rascunho.bio } }]
+        .concat(rascunho.fora.map(id => ({ route: '/g/photo-remove', body: { id } })))
+        .concat(rascunho.fotos.map(f => ({ route: '/g/photo', body: {}, files: [['photo', f.ficheiro]] })))
+        .concat([{ route: '/g/promo-done', body: {} }]));
+      obrigado();
+    } catch (e) { erro(e.message); botao.disabled = false; }
+  };
   if ($('photo')) $('photo').onchange = async () => {
-    try { if ($('bio').value) await guardaBio(); await manda('/g/photo', { uploads: await sobe([['photo', um('photo')]]) }); await carrega(link); } catch (e) { erro(e.message); }
+    const f = um('photo');
+    try {
+      if ($('bio').value) await guardaBio();
+      if (!semLabel()) { await manda('/g/photo', {}, [['photo', f]]); return await carrega(link); }
+      await copiaDaPagina();
+      await confere({ route: '/g/photo', body: {}, files: [['photo', f]] });
+      rascunho = rascunho || { bio: d.bio, fotos: [], fora: [] };
+      const [w, h] = await proporcao(f) || ['?', '?'];
+      rascunho.fotos.push({ ficheiro: f, w, h });
+      promoLocal(link, d);
+    } catch (e) { erro(e.message); }
   };
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     if (!confirm('Remove this photo?')) return;
-    try { await manda('/g/photo-remove', { id: +b.dataset.del }); await carrega(link); } catch (e) { erro(e.message); }
+    const id = b.dataset.del;
+    try {
+      if (!semLabel()) { await manda('/g/photo-remove', { id: +id }); return await carrega(link); }
+      await copiaDaPagina();
+      rascunho = rascunho || { bio: d.bio, fotos: [], fora: [] };
+      if (id.startsWith('novo')) rascunho.fotos.splice(+id.slice(4), 1); else rascunho.fora.push(+id);
+      promoLocal(link, d);
+    } catch (e) { erro(e.message); }
   });
 }
 

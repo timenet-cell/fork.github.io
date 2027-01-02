@@ -1,9 +1,10 @@
 // Fork Labels: as paginas de quem nao tem conta (os endereços antigos, app.py:8791-9799 e 10707-10744, e About/Privacy,
-// 9114). A pagina e fixa; tudo o que mostra vem do computador da label pela ligacao direta (a porta de visitantes,
-// packages/labels-web). Sem o computador ligado nao ha nada a mostrar: a pagina diz para tentar mais tarde.
-// O link e `label.html#<porta>/<endereco antigo>`: o que vai depois de `#` nunca chega a servidor nenhum.
+// 9114). A pagina e fixa; abre da copia selada que a label deixou no enxame (box.js) e, se o computador da label estiver
+// ligado, do proprio (a porta de visitantes, packages/labels-web), que so e o caminho mais rapido.
+// O link e `label.html#<porta>~<k>.<fp>/<endereco antigo>`: o que vai depois de `#` nunca chega a servidor nenhum.
 (function () {
-  const DESLIGADO = 'The label’s computer is off right now. Please try again later.';
+  const SEM_LIGACAO = 'The connection dropped. Please try again.';
+  const caiu = () => Object.assign(new Error(SEM_LIGACAO), { ligacao: true });
   const PEDACO = 40 * 1024;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const mb = b => (b / 1048576).toFixed(b > 1e8 ? 0 : 1) + ' MB';
@@ -12,8 +13,8 @@
   function le(hash) {
     const h = String(hash || '').replace(/^#/, '');
     if (h === 'about' || h === 'privacy') return { publica: h };
-    const m = h.match(/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(\/[A-Za-z0-9_\-/]{2,120})$/);
-    return m ? { porta: m[1], link: m[2] } : null;
+    const m = h.match(/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:~([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{22}))?(\/[A-Za-z0-9_\-/]{2,120})$/);
+    return m ? Object.assign({ porta: m[1], link: m[4] }, m[2] ? { k: m[2], fp: m[3] } : {}) : null;
   }
 
   const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
@@ -29,7 +30,7 @@
     const fim = () => { clearTimeout(relogio); try { fecha(); } catch {} };
     try {
       await new Promise((ok, falha) => {
-        relogio = setTimeout(() => falha(new Error(DESLIGADO)), prazo);
+        relogio = setTimeout(() => falha(caiu()), prazo);
         const pendentes = []; let descrita = false;
         const candidato = c => pc.addIceCandidate({ candidate: c.candidate, sdpMid: c.sdp_mid ?? '0', sdpMLineIndex: c.sdp_mline_index ?? 0 }).catch(() => {});
         dc.onopen = ok;
@@ -37,13 +38,13 @@
           if (s.conn !== conn) return;
           if (s.kind === 'answer') { await pc.setRemoteDescription({ type: 'answer', sdp: s.sdp }); descrita = true; pendentes.splice(0).forEach(candidato); }
           else if (s.kind === 'ice' && s.candidate) { descrita ? candidato(s.candidate) : pendentes.push(s.candidate); }
-          else if (s.kind === 'bye') falha(new Error(DESLIGADO));
+          else if (s.kind === 'bye') falha(caiu());
         })).then(async f => {
           fecha = f || fecha;
           pc.onicecandidate = e => { if (e.candidate) sinal('ice', { candidate: { candidate: e.candidate.candidate, sdp_mid: e.candidate.sdpMid, sdp_mline_index: e.candidate.sdpMLineIndex } }); };
           const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
           await sinal('offer', { sdp: offer.sdp });
-        }).catch(() => falha(new Error(DESLIGADO)));
+        }).catch(() => falha(caiu()));
       });
     } catch (e) { fim(); try { pc.close(); } catch {} throw e; }
     fim();
@@ -69,11 +70,12 @@
       if (m.last) fecha(m.id, p);
     };
     function fecha(id, p) { pend.delete(id); clearTimeout(p.relogio); p.ok({ status: p.status, headers: p.headers, partes: p.partes }); }
-    dc.onclose = () => { for (const p of pend.values()) { clearTimeout(p.relogio); p.falha(new Error(DESLIGADO)); } pend.clear(); };
+    dc.onclose = () => { for (const p of pend.values()) { clearTimeout(p.relogio); p.falha(caiu()); } pend.clear(); };
     function pede(path, bytes, headers) {
       return new Promise((ok, falha) => {
         const id = 'v' + (++n);
-        const p = { ok, falha, partes: [], headers: {}, status: 0, relogio: setTimeout(() => { pend.delete(id); falha(new Error(DESLIGADO)); }, 120000) };
+        const p = { ok, falha, partes: [], headers: {}, status: 0, relogio: setTimeout(() => { pend.delete(id); falha(caiu()); }, 120000) };
+        if (dc.readyState !== 'open') { clearTimeout(p.relogio); return falha(caiu()); }
         pend.set(id, p);
         dc.send(JSON.stringify({ t: 'req', id, method: 'POST', path, headers: headers || {}, body: b64(bytes), bin: true }));
       });
@@ -171,5 +173,5 @@
     return '';
   }
 
-  globalThis.ForkLabel = { le, liga, canal, desenha, confereDemo, esc, mb, DESLIGADO, PEDACO };
+  globalThis.ForkLabel = { le, liga, canal, desenha, confereDemo, esc, mb, SEM_LIGACAO, EMAIL, PEDACO };
 })();
