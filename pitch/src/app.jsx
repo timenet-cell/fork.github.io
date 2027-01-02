@@ -174,6 +174,29 @@ function Noite() {
   </div></section>;
 }
 
+/* A pen fecha o circulo: o leitor ja grava o que tocou, a Fork le a lista e o DJ tem as ferramentas de graca */
+const VOLTA = [
+  ['studio', 'The DJ plays', 'USB stick in', 300, 92, 'The player saves the set to the USB stick. It already does this today.'],
+  ['studio', 'Plugs it in', 'Back home', 508, 300, 'Fork reads the last playlist, once the DJ has said yes. Nothing to fill in.'],
+  ['events', 'Plays arrive', 'Track by track', 300, 508, 'Every author sees where the track was played, and when.'],
+  ['music', 'Authors join', 'With their music', 92, 300, 'They come to claim their plays and bring their tracks. DJs get more to play.'],
+];
+function Volta() {
+  const ref = useRef(), p = usePasso(ref), [f, setF] = useState(0), arco = useTransform(p, [.04, .86], [0, 1]);
+  useMotionValueEvent(p, 'change', v => setF(Math.min(3, Math.floor(4 * entre(v, .02, .9)))));
+  return <section ref={ref} className="alto" style={{height: '340vh'}}><div className="palco nucleo volta">
+    <div className="fala"><p className="eti">Fork Studio for DJs<small>Next</small></p><h2>The set writes itself down.</h2>
+      <p className="sub">Library, cues, playlists and USB export, free for every DJ. In return, each set feeds the record.</p>
+      <div className="frase"><AnimatePresence mode="wait"><motion.p key={f} initial={{opacity: 0, y: 12}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -10}} transition={{duration: .25}}>{VOLTA[f][5]}</motion.p></AnimatePresence></div>
+      <p className="fonte">Play history on the stick: <a href="https://www.manualsdir.com/manuals/26153/pioneer-cdj-2000.html?page=19">CDJ-2000 manual</a></p></div>
+    <svg className="rede" viewBox="0 0 600 600" role="img" aria-label="A circle: the DJ plays, plugs the stick in, plays arrive, authors join, and the DJ has more to play">
+      <circle cx="300" cy="300" r="208" fill="none" stroke="#DADADA" strokeWidth="4"/>
+      <motion.circle cx="300" cy="300" r="208" fill="none" stroke="#141414" strokeWidth="6" strokeLinecap="round" style={{pathLength: arco, rotate: -90, transformOrigin: '300px 300px'}}/>
+      <g transform="translate(240 240)"><rect width="120" height="120" rx="28" fill="#141414"/><g transform="translate(16 16)" color="#fff"><Garfo s={88}/></g></g>
+      {VOLTA.map(([a, t, o, x, y], i) => <motion.g key={t} initial={false} animate={{opacity: f >= i ? 1 : .45}}><g transform={`translate(${x} ${y})`}><rect x="-84" y="-46" width="168" height="92" rx="24" fill={f === i ? COR[a] : '#fff'} className="no-caixa"/><text y="-3" className="no-n" style={{fill: f === i ? (a === 'music' ? '#141414' : '#fff') : '#141414'}}>{t}</text><text y="23" className="no-q" style={{fill: f === i ? (a === 'music' ? '#141414' : '#fff') : '#5C5C5C'}}>{o}</text></g></motion.g>)}
+    </svg></div></section>;
+}
+
 /* 6. Porque investir */
 function Conta({ate, casas = 0, antes = '', depois = ''}) {
   const ref = useRef(), vis = useInView(ref, {once: true, margin: '0px 0px -15% 0px'}), [v, setV] = useState(0);
@@ -183,7 +206,7 @@ function Conta({ate, casas = 0, antes = '', depois = ''}) {
 /* O custo de servir musica: por ouvinte e por ano, sem direitos. Contas: 447/3/159 = 0,94; 0,00325 x 12 = 0,04 */
 const BARRAS = [['Spotify', '$0.94', 1, '#BDBDBD', 'Cloud servers, per listener, per year'], ['Fork', '$0.04', .0426, COR.music, 'Accounts, per listener, per year. Estimate']];
 const Custo = () => <section className="wrap sec"><Entra><h2>Streaming without the server bill.</h2>
-    <p className="sub">Spotify streamed 211 billion hours in 2025 from rented servers. Fork is built so the music comes from other listeners' computers.</p></Entra>
+    <p className="sub">Spotify was founded in 2006 and streamed 211 billion hours in 2025 from rented servers. Fork starts in 2026, for the fast internet homes have today: the music is built to come from other listeners' computers.</p></Entra>
   <div className="custo">{BARRAS.map(([n, v, w, c, t], i) => <div key={n}>
     <h3>{n}</h3><div className="fita"><motion.span style={{background: c, width: w * 78 + '%'}} initial={{scaleX: 0}} whileInView={{scaleX: 1}} viewport={{once: true, margin: '0px 0px -15% 0px'}} transition={{duration: 1.3, delay: i * .5, ease: [.2, .7, .2, 1]}}/><b>{v}</b></div><p>{t}</p></div>)}</div>
   <p className="fonte">Neither includes royalties. Spotify: the minimum Google Cloud spend it disclosed in 2018, $447M over three years (<a href="https://www.cnbc.com/2018/03/20/spotify-will-spend-nearly-450-million-on-google-cloud-over-3-years.html">CNBC</a>), divided by its 159M listeners then (<a href="https://www.billboard.com/?p=8448797">Billboard</a>). Hours: <a href="https://companiesmarketcap.com/spotify/sec-reports-20f/0001628280-26-006874/">Spotify annual report, 2025</a>. Fork: <a href="https://supabase.com/pricing">list price</a> of each account above 100,000, before data, payments and support.</p>
@@ -219,7 +242,7 @@ function Apps() {
   return <section ref={ref} id="apps" className="wrap sec"><Entra><h2>Five apps. Pick one.</h2></Entra>
     <div className="escolhe" role="group" aria-label="Choose an app">{APPS.map((x, k) => <button key={x.a} aria-pressed={k === i} style={k === i && (x.a === 'manager' || x.a === 'music') ? {color: '#141414'} : undefined} onClick={() => toca(k, 0)}>
       {k === i && <motion.i layoutId="escolhida" style={{background: COR[x.a]}} transition={{type: 'spring', stiffness: 380, damping: 34}}/>}<span>{x.n}</span></button>)}</div>
-    <div className="ecra"><AnimatePresence initial={false}><motion.img key={foto} src={foto} width="1800" height="1125" alt={`Fork ${app.n}: ${app.c[j][0]}`} initial={{opacity: 0, scale: 1.025}} animate={{opacity: 1, scale: 1}} exit={{opacity: 0}} transition={{duration: .55, ease: [.2, .7, .2, 1]}}/></AnimatePresence></div>
+    <div className="ecra"><AnimatePresence initial={false}><motion.img key={foto} src={foto} width="1800" height="1125" alt={`Fork ${app.n}: ${app.c[j][0]}`} initial={{opacity: 0, scale: 1.025}} animate={{opacity: 1, scale: 1}} exit={{opacity: 0}} transition={{duration: .55, ease: [.2, .7, .2, 1]}}/></AnimatePresence><span className="luzes" aria-hidden="true"><i/><i/><i/></span></div>
     <div className="casos">{app.c.map(([t, o], k) => <button key={app.a + k} aria-pressed={k === j} onClick={() => toca(i, k)}><i><motion.b key={`${i}${j}${so}`} style={{background: COR[app.a]}} initial={{scaleX: k === j && so ? 0 : +(k === j)}} animate={{scaleX: +(k === j)}} transition={{duration: k === j && so ? 4.2 : .2, ease: 'linear'}}/></i><strong>{t}</strong><span>{o}</span></button>)}</div>
     <p className="pe"><span>Fork {app.n}. {app.e}. Shown with sample data.</span><a className="bt" href={app.l ? app.l[0] : MAIL}>{app.l ? app.l[1] : `Ask to see ${app.n}`}</a></p></section>;
 }
@@ -230,5 +253,5 @@ const Fim = () => <section className="preto fim"><div className="ondas" aria-hid
 // /core e #core levam direto ao Core (a seccao so existe depois de o React desenhar)
 const App = () => { useEffect(() => { if (location.hash === '#core') document.getElementById('core').scrollIntoView(); }, []); return <MotionConfig reducedMotion="user">
   <header><a className="logo" href="../" aria-label="Fork home"><Garfo s={28}/>Fork</a><a className="bt" href={MAIL}>Talk to us</a></header>
-  <main><Abertura/><Problema/><Pares/><Entrada/><Nucleo/><Noite/><Custo/><Investir/><Onde/><Apps/><Fim/></main></MotionConfig>; };
+  <main><Abertura/><Problema/><Pares/><Entrada/><Nucleo/><Noite/><Volta/><Custo/><Investir/><Onde/><Apps/><Fim/></main></MotionConfig>; };
 createRoot(document.getElementById('app')).render(<App/>);
