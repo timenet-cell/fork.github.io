@@ -70,28 +70,28 @@ function Abertura() {
 
 /* 2. O problema, com fonte */
 const ORDEM = Array.from({length: 100}, (_, i) => (i * 37 + 11) % 100);
-const SITIOS = ['Clubs.', 'Festivals.', 'Concerts.', 'Private events.', 'Shops.', 'Radio.', 'Streaming.'];
+const SITIOS = ['Clubs.', 'Festivals.', 'Concerts.', 'Private events.', 'Bars.', 'Hotels.', 'Shops.'];
 const Troca = ({k, children}) => <AnimatePresence mode="wait"><motion.div key={k} initial={{opacity: 0, y: 18}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -12}} transition={{duration: .28}}>{children}</motion.div></AnimatePresence>;
 function Problema() {
   const ref = useRef(), p = usePasso(ref), [e, setE] = useState({l: 0, b: 0, n: 100});
-  useMotionValueEvent(p, 'change', v => { const l = Math.round(7 * entre(v, .01, .15)), b = v > .76 ? 2 : v > .33 ? 1 : 0, n = Math.round(100 - 50 * suave(entre(v, .38, .6))); setE(o => o.l === l && o.b === b && o.n === n ? o : {l, b, n}); });
+  useMotionValueEvent(p, 'change', v => { const l = Math.round(7 * entre(v, .01, .15)), b = v > .76 ? 2 : v > .33 ? 1 : 0, n = Math.round(100 - 72 * suave(entre(v, .38, .6))); setE(o => o.l === l && o.b === b && o.n === n ? o : {l, b, n}); });
   return <section ref={ref} className="alto preto" style={{height: '540vh'}}><div className="palco prob">
-    <div className="cem" aria-hidden="true">{ORDEM.map((o, i) => <span key={i} className={(o < e.n) === (e.b < 2) ? '' : 'fora'}><Garfo s="100%"/></span>)}</div>
+    <div className="cem" aria-hidden="true">{ORDEM.map((o, i) => <span key={i} className={o < e.n ? '' : 'fora'}><Garfo s="100%"/></span>)}</div>
     <div className="dito"><Troca k={e.b}>{e.b === 0 ? <>
       <h2 className="sitios">{SITIOS.flatMap((t, i) => [<span key={t} className={e.l > i ? 'on' : ''}>{t}</span>, ' '])}</h2>
-      <p className="num medio">$112B</p>
-      <p className="sub">spent on music worldwide in 2025, across every genre. Heading for $198B by 2035.</p>
-      <p className="fonte">Source: <a href="https://www.hypebot.com/goldman-sachs-2026-music-report-the-monetization-era/">Goldman Sachs, 2026, via Hypebot</a></p>
+      <p className="num medio">€3.6B</p>
+      <p className="sub">collected worldwide in 2025 for music played live and in public. Every genre.</p>
+      <p className="fonte">Source: <a href="https://www.musicweek.com/publishing/read/cisac-music-collections-up-12-in-2025-to-eur14-billion/095400">CISAC, 2026, via Music Week</a></p>
     </> : e.b === 2 ? <>
-      <p className="num medio">$2.65B</p>
-      <h2>missed every year on background music alone.</h2>
-      <p className="sub">That is 21 million businesses worldwide playing music from personal accounts. Fork starts with live sets, in every genre.</p>
-      <p className="fonte">Estimate, 2018. Source: Nielsen Music for Soundtrack Your Brand, via <a href="https://www.billboard.com/?p=8480333">Billboard</a></p>
+      <p className="num medio">3 years</p>
+      <h2>to claim it. Then it is shared out to others.</h2>
+      <p className="sub">In 2025, 106,000 UK performances had money collected and not yet paid out, because nobody could match the songs. Fork is built to write them down on the night.</p>
+      <p className="fonte">UK live royalties. Source: The Guardian, 2025, via <a href="https://news.pollstar.com/2025/07/22/report-uk-performing-rights-society-failed-to-pay-out-millions/">Pollstar</a></p>
     </> : <>
-      <motion.p className="num medio" initial={false} animate={{opacity: e.n < 100 ? 1 : 0}}><small>up to</small>{100 - e.n}%</motion.p>
-      <Troca k={e.n === 50}><h2>{e.n === 50 ? 'of music payments never reach their rightful owners.' : 'How much gets lost on the way?'}</h2></Troca>
-      <p className="sub">€14B was collected for creators in 2025. Estimates of what goes astray run from 20 to 50%. When UK clubs were audited, only 36% arrived.</p>
-      <p className="fonte">Sources: <a href="https://www.musicweek.com/publishing/read/cisac-music-collections-up-12-in-2025-to-eur14-billion/095400">CISAC, 2026</a>, <a href="https://www.berklee.edu/news/berkleeices-rethink-music-releases-report-transparency-and-fairness-music-industry">Berklee, 2015</a> and <a href="https://mixmag.net/read/36-percent-uk-club-royalties-reach-correct-creators-new-report-news">Fair Play audit, 2025</a></p>
+      <motion.p className="num medio" initial={false} animate={{opacity: e.n < 100 ? 1 : 0}}>{100 - e.n}%</motion.p>
+      <Troca k={e.n === 28}><h2>{e.n === 28 ? 'of a club\'s license never reaches the right artists.' : 'The license is paid. Where does it go?'}</h2></Troca>
+      <p className="sub">95% of DJ sets are never reported. So the money follows radio and charts, often to artists who were not played.</p>
+      <p className="fonte">UK audit by Fair Play, 2025. The 72% includes 21% in administration. Sources: <a href="https://www.hypebot.com/why-72-of-nightclub-licence-fees-never-reach-the-right-artists/">Hypebot</a> and <a href="https://www.musicradar.com/music-tech/uk-electronic-musicians-arent-getting-the-royalties-they-deserve-and-underground-scenes-are-subsidising-mainstream-producers-according-to-a-new-report">MusicRadar</a></p>
     </>}</Troca></div>
   </div></section>;
 }
@@ -180,6 +180,16 @@ function Conta({ate, casas = 0, antes = '', depois = ''}) {
   useEffect(() => { if (vis) { const a = animate(0, ate, {duration: 1.4, ease: [.2, .7, .2, 1], onUpdate: setV}); return () => a.stop(); } }, [vis]);
   return <span ref={ref}>{antes}{v.toFixed(casas)}{depois}</span>;
 }
+/* O custo de servir musica: por ouvinte e por ano, sem direitos. Contas: 447/3/159 = 0,94; 0,00325 x 12 = 0,04 */
+const BARRAS = [['Spotify', '$0.94', 1, '#BDBDBD', 'Cloud servers, per listener, per year'], ['Fork', '$0.04', .0426, COR.music, 'Accounts, per listener, per year. Estimate']];
+const Custo = () => <section className="wrap sec"><Entra><h2>Streaming without the server bill.</h2>
+    <p className="sub">Spotify streamed 211 billion hours in 2025 from rented servers. Fork is built so the music comes from other listeners' computers.</p></Entra>
+  <div className="custo">{BARRAS.map(([n, v, w, c, t], i) => <div key={n}>
+    <h3>{n}</h3><div className="fita"><motion.span style={{background: c, width: w * 78 + '%'}} initial={{scaleX: 0}} whileInView={{scaleX: 1}} viewport={{once: true, margin: '0px 0px -15% 0px'}} transition={{duration: 1.3, delay: i * .5, ease: [.2, .7, .2, 1]}}/><b>{v}</b></div><p>{t}</p></div>)}</div>
+  <p className="fonte">Neither includes royalties. Spotify: the minimum Google Cloud spend it disclosed in 2018, $447M over three years (<a href="https://www.cnbc.com/2018/03/20/spotify-will-spend-nearly-450-million-on-google-cloud-over-3-years.html">CNBC</a>), divided by its 159M listeners then (<a href="https://www.billboard.com/?p=8448797">Billboard</a>). Hours: <a href="https://companiesmarketcap.com/spotify/sec-reports-20f/0001628280-26-006874/">Spotify annual report, 2025</a>. Fork: <a href="https://supabase.com/pricing">list price</a> of each account above 100,000, before data, payments and support.</p>
+  <Entra className="rz esc veloz"><p className="num">1 second</p><div><h3>A full track in CD quality</h3><p>470 Mbit/s from one computer to another, in our simulator with a fast line. Real homes depend on their own connection.</p></div></Entra>
+</section>;
+
 const Investir = () => <section className="wrap sec"><Entra><h2>Why invest in Fork</h2></Entra>
   <div className="razoes">
     <Entra className="rz esc"><p className="num"><Conta ate={198} antes="$" depois="B"/></p><h3>Music worldwide by 2035, every genre</h3><p>Up from $112.5B in 2025, forecasts <a href="https://www.hypebot.com/goldman-sachs-2026-music-report-the-monetization-era/">Goldman Sachs</a>. Electronic music alone was worth $15.1B, says the <a href="https://www.beatportal.com/articles/1386171-ims-business-report-2026-global-electronic-music-industry-now-worth-15.1-billion">IMS Business Report</a>.</p></Entra>
@@ -192,11 +202,33 @@ const Onde = () => <section className="wrap sec"><Entra><h2>Where we are</h2></E
   <ol className="onde">{[['Today', 'Fork Studio is in public beta, on Mac and Windows.'], ['In testing', 'Labels, Manager, Events and Music.'], ['Next', 'Fork Core in all five, starting with one real event.']].map(([t, o], i) => <li key={t}>
     <motion.span className="barra" initial={{scaleX: 0}} whileInView={{scaleX: 1}} viewport={{once: true, margin: '0px 0px -15% 0px'}} transition={{duration: .7, delay: i * .45, ease: 'easeInOut'}} style={{opacity: [1, .5, .2][i]}}/><Entra d={i * .3}><h3>{t}</h3><p>{o}</p></Entra></li>)}</ol></section>;
 
+/* As cinco apps: escolhe-se uma e veem-se os casos de uso. Sozinho, passa de caso em caso e de app em app ate alguem tocar */
+const APPS = [
+  {a: 'studio', n: 'Studio', e: 'In public beta', l: ['../download/', 'Download for Mac and Windows'], c: [['Find any project in seconds', 'Every Ableton project in one place, with its progress.'], ['Make the cover as you go', 'Pick a style and generate the art. In testing.'], ['Listen without opening Ableton', 'Play a project with EQ and pitch.']]},
+  {a: 'labels', n: 'Labels', e: 'In testing', c: [['A demo arrives', 'The A&R listens and decides.'], ['From yes to release day', 'Every step of every release, in order.'], ['Nothing gets forgotten', 'Contracts, masters, artwork and stores on one checklist.']]},
+  {a: 'manager', n: 'Manager', e: 'In testing', c: [['See what comes next', 'Gigs, invoices and posts on one page.'], ['One gig, one page', 'Fee, contract, rider and invoice together.'], ['Know who still owes you', 'Paid, sent and overdue, linked to each gig.']]},
+  {a: 'events', n: 'Events', e: 'In testing', c: [['Plan the site', 'Stages, exits and capacity on one map.'], ['Book the line-up', 'Artists, times and fees, confirmed one by one.'], ['Keep the licenses in order', 'Each permit with its document and date.']]},
+  {a: 'music', n: 'Music', e: 'In testing', c: [['Follow the artists you love', 'Their new releases, in one place.'], ['All your music together', 'What you have and what you buy, in one playlist.']]},
+];
+function Apps() {
+  const ref = useRef(), vis = useInView(ref, {amount: .35}), [[i, j], ir] = useState([0, 0]), [so, setSo] = useState(true), app = APPS[i], foto = `img/${app.a}-${j + 1}.webp`;
+  useEffect(() => { if (!vis || !so || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const t = setTimeout(() => ir(j + 1 < app.c.length ? [i, j + 1] : [(i + 1) % APPS.length, 0]), 4200); return () => clearTimeout(t); }, [vis, so, i, j]);
+  useEffect(() => { if (vis) app.c.forEach((_, k) => { new Image().src = `img/${app.a}-${k + 1}.webp`; }); }, [vis, i]);
+  const toca = (a, b) => { setSo(false); ir([a, b]); };
+  return <section ref={ref} id="apps" className="wrap sec"><Entra><h2>Five apps. Pick one.</h2></Entra>
+    <div className="escolhe" role="group" aria-label="Choose an app">{APPS.map((x, k) => <button key={x.a} aria-pressed={k === i} style={k === i && (x.a === 'manager' || x.a === 'music') ? {color: '#141414'} : undefined} onClick={() => toca(k, 0)}>
+      {k === i && <motion.i layoutId="escolhida" style={{background: COR[x.a]}} transition={{type: 'spring', stiffness: 380, damping: 34}}/>}<span>{x.n}</span></button>)}</div>
+    <div className="ecra"><AnimatePresence initial={false}><motion.img key={foto} src={foto} width="1800" height="1125" alt={`Fork ${app.n}: ${app.c[j][0]}`} initial={{opacity: 0, scale: 1.025}} animate={{opacity: 1, scale: 1}} exit={{opacity: 0}} transition={{duration: .55, ease: [.2, .7, .2, 1]}}/></AnimatePresence></div>
+    <div className="casos">{app.c.map(([t, o], k) => <button key={app.a + k} aria-pressed={k === j} onClick={() => toca(i, k)}><i><motion.b key={`${i}${j}${so}`} style={{background: COR[app.a]}} initial={{scaleX: k === j && so ? 0 : +(k === j)}} animate={{scaleX: +(k === j)}} transition={{duration: k === j && so ? 4.2 : .2, ease: 'linear'}}/></i><strong>{t}</strong><span>{o}</span></button>)}</div>
+    <p className="pe"><span>Fork {app.n}. {app.e}. Shown with sample data.</span><a className="bt" href={app.l ? app.l[0] : MAIL}>{app.l ? app.l[1] : `Ask to see ${app.n}`}</a></p></section>;
+}
+
 const Fim = () => <section className="preto fim"><div className="ondas" aria-hidden="true">{[0, 1, 2].map(i => <span key={i} style={{animationDelay: `${i * 1.1}s`}}/>)}<Garfo s={120}/></div>
   <Entra><h2>Help us put it together.</h2><a className="bt claro" href={MAIL}>Talk to us</a><p className="fonte">hello@forkgate.io</p></Entra></section>;
 
 // /core e #core levam direto ao Core (a seccao so existe depois de o React desenhar)
 const App = () => { useEffect(() => { if (location.hash === '#core') document.getElementById('core').scrollIntoView(); }, []); return <MotionConfig reducedMotion="user">
   <header><a className="logo" href="../" aria-label="Fork home"><Garfo s={28}/>Fork</a><a className="bt" href={MAIL}>Talk to us</a></header>
-  <main><Abertura/><Problema/><Pares/><Entrada/><Nucleo/><Noite/><Investir/><Onde/><Fim/></main></MotionConfig>; };
+  <main><Abertura/><Problema/><Pares/><Entrada/><Nucleo/><Noite/><Custo/><Investir/><Onde/><Apps/><Fim/></main></MotionConfig>; };
 createRoot(document.getElementById('app')).render(<App/>);
