@@ -70,28 +70,28 @@ function Abertura() {
 
 /* 2. O problema, com fonte */
 const ORDEM = Array.from({length: 100}, (_, i) => (i * 37 + 11) % 100);
-const SITIOS = ['Clubs.', 'Festivals.', 'Concerts.', 'Public events.', 'Private events.'];
+const SITIOS = ['Clubs.', 'Festivals.', 'Concerts.', 'Private events.', 'Shops.', 'Radio.', 'Streaming.'];
 const Troca = ({k, children}) => <AnimatePresence mode="wait"><motion.div key={k} initial={{opacity: 0, y: 18}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -12}} transition={{duration: .28}}>{children}</motion.div></AnimatePresence>;
 function Problema() {
   const ref = useRef(), p = usePasso(ref), [e, setE] = useState({l: 0, b: 0, n: 100});
-  useMotionValueEvent(p, 'change', v => { const l = Math.round(5 * entre(v, .02, .15)), b = v > .76 ? 2 : v > .33 ? 1 : 0, n = Math.round(100 - 64 * suave(entre(v, .38, .6))); setE(o => o.l === l && o.b === b && o.n === n ? o : {l, b, n}); });
+  useMotionValueEvent(p, 'change', v => { const l = Math.round(7 * entre(v, .01, .15)), b = v > .76 ? 2 : v > .33 ? 1 : 0, n = Math.round(100 - 50 * suave(entre(v, .38, .6))); setE(o => o.l === l && o.b === b && o.n === n ? o : {l, b, n}); });
   return <section ref={ref} className="alto preto" style={{height: '540vh'}}><div className="palco prob">
     <div className="cem" aria-hidden="true">{ORDEM.map((o, i) => <span key={i} className={(o < e.n) === (e.b < 2) ? '' : 'fora'}><Garfo s="100%"/></span>)}</div>
     <div className="dito"><Troca k={e.b}>{e.b === 0 ? <>
       <h2 className="sitios">{SITIOS.flatMap((t, i) => [<span key={t} className={e.l > i ? 'on' : ''}>{t}</span>, ' '])}</h2>
-      <p className="num medio">€3.6B</p>
-      <p className="sub">collected worldwide in 2025 for music played live and in public places.</p>
-      <p className="fonte">Source: <a href="https://www.musicweek.com/publishing/read/cisac-music-collections-up-12-in-2025-to-eur14-billion/095400">CISAC, via Music Week</a></p>
+      <p className="num medio">$112B</p>
+      <p className="sub">spent on music worldwide in 2025, across every genre. Heading for $198B by 2035.</p>
+      <p className="fonte">Source: <a href="https://www.hypebot.com/goldman-sachs-2026-music-report-the-monetization-era/">Goldman Sachs, 2026, via Hypebot</a></p>
     </> : e.b === 2 ? <>
-      <p className="num medio">$120M</p>
-      <h2>missed by dance music producers in a single year.</h2>
-      <p className="sub">That is one genre, counting live performances only. Fork is built to record what was played, so the money can find who made it.</p>
-      <p className="fonte">Estimate for 2016. Source: <a href="https://www.billboard.com/pro/apple-music-clearing-dj-sets-twitch-track/">Association for Electronic Music, via Billboard</a></p>
+      <p className="num medio">$2.65B</p>
+      <h2>missed every year on background music alone.</h2>
+      <p className="sub">That is 21 million businesses worldwide playing music from personal accounts. Fork starts with live sets, in every genre.</p>
+      <p className="fonte">Estimate, 2018. Source: Nielsen Music for Soundtrack Your Brand, via <a href="https://www.billboard.com/?p=8480333">Billboard</a></p>
     </> : <>
-      <motion.p className="num" initial={false} animate={{opacity: e.n < 100 ? 1 : 0}}>{e.n}%</motion.p>
-      <Troca k={e.n === 36}><h2>{e.n === 36 ? 'reaches the right creators in UK clubs.' : 'How much reaches the right creators?'}</h2></Troca>
-      <p className="sub">Audited in the UK, where only 5% of DJ sets are reported. The rest is mostly estimated.</p>
-      <p className="fonte">Source: Fair Play audit, 2025, via <a href="https://mixmag.net/read/36-percent-uk-club-royalties-reach-correct-creators-new-report-news">Mixmag</a> and <a href="https://ra.co/news/83994">Resident Advisor</a></p>
+      <motion.p className="num medio" initial={false} animate={{opacity: e.n < 100 ? 1 : 0}}><small>up to</small>{100 - e.n}%</motion.p>
+      <Troca k={e.n === 50}><h2>{e.n === 50 ? 'of music payments never reach their rightful owners.' : 'How much gets lost on the way?'}</h2></Troca>
+      <p className="sub">€14B was collected for creators in 2025. Estimates of what goes astray run from 20 to 50%. When UK clubs were audited, only 36% arrived.</p>
+      <p className="fonte">Sources: <a href="https://www.musicweek.com/publishing/read/cisac-music-collections-up-12-in-2025-to-eur14-billion/095400">CISAC, 2026</a>, <a href="https://www.berklee.edu/news/berkleeices-rethink-music-releases-report-transparency-and-fairness-music-industry">Berklee, 2015</a> and <a href="https://mixmag.net/read/36-percent-uk-club-royalties-reach-correct-creators-new-report-news">Fair Play audit, 2025</a></p>
     </>}</Troca></div>
   </div></section>;
 }
@@ -166,7 +166,7 @@ function Noite() {
   const fase = e.c ? 3 : e.n === 20 ? 2 : e.n ? 1 : 0;
   const F = ['The apps already know it happened.', 'The artist sends one playlist. Every track gets its plays.', '5 tracks are not on Fork yet. Their plays wait for them.', 'The author proves it is theirs. The history is already there.'];
   return <section ref={ref} className="alto" style={{height: '420vh'}}><div className="palco noite">
-    <div className="fala"><h2>One set, 20 tracks.</h2>
+    <div className="fala"><h2>One set, 20 tracks.</h2><p className="sub">Techno, ambient, hip-hop or jazz. Any DJ, any genre.</p>
       <div className="fontes">{FONTES.map(([a, t, o], i) => <motion.div key={a} initial={false} animate={{opacity: e.s > i ? 1 : .28, x: e.s > i ? 0 : -10}}><span style={{color: e.s > i ? COR[a] : '#9A9A9A'}}><Garfo s={34}/></span><p><b>{t}</b><i>{o}</i></p></motion.div>)}</div>
       <div className="frase"><AnimatePresence mode="wait"><motion.p key={fase} initial={{opacity: 0, y: 12}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -10}} transition={{duration: .25}}>{F[fase]}</motion.p></AnimatePresence></div></div>
     <div className="vinte">{Array.from({length: 20}, (_, i) => { const k = SEM.indexOf(i), meu = k < 0 || k < e.c, on = i < e.n;
@@ -182,7 +182,7 @@ function Conta({ate, casas = 0, antes = '', depois = ''}) {
 }
 const Investir = () => <section className="wrap sec"><Entra><h2>Why invest in Fork</h2></Entra>
   <div className="razoes">
-    <Entra className="rz esc"><p className="num"><Conta ate={15.1} casas={1} antes="$" depois="B"/></p><h3>The market we start in</h3><p>Electronic music in 2025, up 7% in a year. <a href="https://www.beatportal.com/articles/1386171-ims-business-report-2026-global-electronic-music-industry-now-worth-15.1-billion">IMS Business Report 2026</a></p></Entra>
+    <Entra className="rz esc"><p className="num"><Conta ate={198} antes="$" depois="B"/></p><h3>Music worldwide by 2035, every genre</h3><p>Up from $112.5B in 2025, forecasts <a href="https://www.hypebot.com/goldman-sachs-2026-music-report-the-monetization-era/">Goldman Sachs</a>. Electronic music alone was worth $15.1B, says the <a href="https://www.beatportal.com/articles/1386171-ims-business-report-2026-global-electronic-music-industry-now-worth-15.1-billion">IMS Business Report</a>.</p></Entra>
     <Entra className="rz" d={.08}><p className="num"><Conta ate={10} depois="%"/></p><h3>Fork earns when artists do</h3><p>Our share of each sale and resale. Paid plans start at €2.99 a month.</p></Entra>
     <Entra className="rz"><p className="num">€0</p><h3>To publish a track</h3><p>Files live on people's own computers. Fork has no file servers to pay for.</p></Entra>
     <Entra className="rz" d={.08}><p className="num"><Conta ate={5}/><em> in 1</em></p><h3>Built once, used five times</h3><p>Five apps share one code base, one account and one network.</p></Entra>

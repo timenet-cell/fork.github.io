@@ -101,3 +101,5 @@ header>*{pointer-events:auto}
 .linha h3{font-size:18px}.linha li p{color:var(--muted);font-size:15.5px;line-height:1.35;margin-top:3px}.linha li>div{opacity:.4;transition:opacity .3s}.linha .on>div{opacity:1}
 @media (max-width:759px){.linha{margin-top:26px}.linha ol{grid-template-columns:1fr;gap:12px}.linha li{display:flex;gap:16px;align-items:center}.bola{width:52px;height:52px;border-radius:16px;margin:0;flex:none}.bola b{font-size:15px}
   .trilho{left:25px;right:auto;top:10px;bottom:10px;width:3px;height:auto}.cheia{transform:scaleY(var(--f));transform-origin:top}}
+.num small{display:block;font:600 22px/1.2 var(--display);letter-spacing:-.01em;margin-bottom:8px}
+.prob .medio+div h2,.prob .medio+h2{margin-top:20px}
