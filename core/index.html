@@ -2,74 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F2F2F2">
-<meta name="color-scheme" content="light">
-<meta name="robots" content="noindex">
 <title>Fork Core</title>
-<meta name="description" content="One record per track.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23fff'/%3E%3Cg fill='none' stroke='%23141414' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='10' d='M39.5 25.5V41a10.5 10.8 0 0 0 21 0V25.5M50 52V74.5'/%3E%3Cpath stroke-width='5.8' d='M28.2 27a16 16 0 0 0 0 23M71.8 27a16 16 0 0 1 0 23'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="stylesheet" href="core.css">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=../pitch/#core">
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fork" viewBox="14 14 72 72"><path stroke-width="10" d="M39.5 25.5V41a10.5 10.8 0 0 0 21 0V25.5M50 52V74.5"/><path stroke-width="5.8" d="M28.2 27a16 16 0 0 0 0 23M71.8 27a16 16 0 0 1 0 23"/></symbol></svg>
-<div class="wrap">
-<header><a class="logo" href="../" aria-label="Fork home"><svg class="g" aria-hidden="true"><use href="#fork"/></svg>Fork Core</a></header>
-<main>
-<h1>One record per track.</h1>
-<p class="lede">Everything that happens to a track, in one place.</p>
-
-<div class="registo">
-  <div class="capa"><p>Track Y</p></div>
-  <div class="lin" data-a="studio"><div class="de"><div class="who"><i data-a="studio"><svg class="g" aria-hidden="true"><use href="#fork"/></svg></i><span>Studio</span></div><h3>The track</h3><p>With its credits</p></div><div class="fio"></div><div class="em"><b>Made by</b><span>The artist and everyone credited</span></div></div>
-  <div class="lin" data-a="labels"><div class="de"><div class="who"><i data-a="labels"><svg class="g" aria-hidden="true"><use href="#fork"/></svg></i><span>Labels</span></div><h3>The release</h3><p>With the contract signed</p></div><div class="fio plan"></div><div class="em"><b>Released by</b><span>The label, under a title, on a date</span></div></div>
-  <div class="lin" data-a="core"><div class="de"><div class="who"><i data-a="events"><svg class="g" aria-hidden="true"><use href="#fork"/></svg></i><i data-a="manager"><svg class="g" aria-hidden="true"><use href="#fork"/></svg></i><i data-a="studio"><svg class="g" aria-hidden="true"><use href="#fork"/></svg></i><span>Night</span></div><h3>The act</h3><p>Event, answer and playlist</p></div><div class="fio plan"></div><div class="em"><b>Played</b><span>On day X, N times</span></div></div>
-  <div class="lin" data-a="music"><div class="de"><div class="who"><i data-a="music"><svg class="g" aria-hidden="true"><use href="#fork"/></svg></i><span>Music</span></div><h3>The sale</h3><p>Or a resale</p></div><div class="fio plan"></div><div class="em"><b>Copies</b><span>Copy 42, with its current owner</span></div></div>
-  <div class="pe"></div>
-</div>
-
-<section><h2>One act, 20 tracks</h2><p class="sub">The artist sends one playlist. Every track gets its line.</p><div class="flow" id="act"></div></section>
-
-<section><h2>No track is left out</h2><p class="sub">A track that is not on Fork yet gets a record too.</p>
-<ol class="passos">
-  <li><h3>Unclaimed</h3><p>It has a title and an artist name. No audio, no sales.</p></li>
-  <li><h3>The plays add up</h3><p>Every night counts, from the first one.</p></li>
-  <li class="fim"><h3>Claimed</h3><p>The author or the label proves it is theirs. The history is already there.</p></li>
-</ol></section>
-
-<ul class="legend">
-  <li><svg viewBox="0 0 38 8" aria-hidden="true"><path d="M0 4h38" stroke="#141414" stroke-width="2"/></svg>Built</li>
-  <li><svg viewBox="0 0 38 8" aria-hidden="true"><path d="M0 4h38" stroke="#141414" stroke-width="2" stroke-dasharray="5 6"/></svg>Planned</li>
-</ul>
-</main>
-<footer>Fork Core. Updated 1 January 2027.</footer>
-</div>
-<script>
-const NOME = {studio:'Studio', manager:'Manager', events:'Events', core:'Core'};
-const SIMBOLO = '<svg class="g" aria-hidden="true"><use href="#fork"/></svg>';
-// id, app, coluna, linha, titulo, frase, ja construido?
-const N = [['a','events',0,0,'The event','Date, venue and paid license',0],['b','manager',0,1,'The act','Accepted, with its receipt',0],['c','studio',0,2,'The playlist','Signed after the act',1],['m','core',1.42,1,'Core reads it','Title by title',0]];
-const el = (h) => { const t = document.createElement('template'); t.innerHTML = h; return t.content.firstChild; };
-const caixa = (n) => el(`<div class="nd" data-a="${n[1]}"><div class="who">${SIMBOLO}<span>${NOME[n[1]]}</span></div><h3>${n[4]}</h3><p>${n[5]}</p></div>`);
-const SEM = [3, 7, 9, 14, 18];  // no exemplo, 5 das 20 ainda sem dono
-const grelha = () => el(`<div class="vinte"><div class="caixas">${Array.from({length:20}, (_, i) => `<i${SEM.includes(i) ? ' class="sem"' : ''}>${SIMBOLO}</i>`).join('')}</div><p><i></i>Claimed<i class="sem"></i>Unclaimed</p></div>`);
-function desenha() {
-  const d = document.getElementById('act'), W = d.clientWidth; d.innerHTML = '';
-  if (innerWidth <= 900) {
-    d.className = 'flow stack'; d.style.height = '';
-    N.forEach((n, i) => { if (i) d.append(el(n[2] ? '<div class="ln plan" data-a="core"></div>' : '<div style="height:10px"></div>')); d.append(caixa(n)); });
-    d.append(el('<div class="ln plan" data-a="core"></div>'), grelha()); return;
-  }
-  d.className = 'flow'; const H = 122, nw = 250, alto = H * 3; d.style.height = alto + 'px';
-  const svg = el(`<svg aria-hidden="true"><defs>${Object.keys(NOME).map(a => `<marker id="s-${a}" data-a="${a}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`).join('')}</defs></svg>`); d.append(svg);
-  const P = {}, g = grelha(); d.append(g); g.style.cssText = 'position:absolute;right:0;top:50%;transform:translateY(-50%);width:330px';
-  N.forEach(n => { const c = caixa(n), x = n[2] * 290; c.style.left = x + 'px'; c.style.width = (n[0] === 'm' ? 190 : nw) + 'px'; d.append(c); const h = c.offsetHeight; c.style.top = n[3] * H + (H - h) / 2 + 'px'; P[n[0]] = {x, w: c.offsetWidth, m: n[3] * H + H / 2}; });
-  const traco = (p, a, ok) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', p); e.dataset.a = a; if (!ok) e.setAttribute('class', 'plan'); e.setAttribute('marker-end', `url(#s-${a})`); svg.append(e); };
-  N.slice(0, 3).forEach((n, i) => { const A = P[n[0]], x1 = A.x + A.w, x2 = P.m.x - 3, y = P.m.m + (i - 1) * 16, mx = (x1 + x2) / 2; traco(`M${x1} ${A.m}C${mx} ${A.m} ${mx} ${y} ${x2} ${y}`, n[1], n[6]); });
-  traco(`M${P.m.x + P.m.w} ${P.m.m}H${W - 330 - 14}`, 'core', 0);
-}
-let larg = 0; const refaz = () => { if (innerWidth !== larg) { larg = innerWidth; desenha(); } };
-refaz(); addEventListener('resize', refaz);
-</script>
-</body>
+<body><a href="../pitch/#core">Fork Core</a></body>
 </html>

@@ -1,0 +1,202 @@
+// forkgate.io/pitch. Textos em ingles; cada numero traz a fonte ao lado. Construir: ver package.json.
+import {useEffect, useRef, useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {motion, AnimatePresence, MotionConfig, animate, useInView, useMotionValueEvent, useScroll, useSpring, useTransform} from 'motion/react';
+
+const COR = {studio: '#0A6CFF', labels: '#6D28D9', music: '#00B85C', manager: '#F59300', events: '#E5232B'};
+const MAIL = 'mailto:hello@forkgate.io?subject=Fork';
+const Garfo = ({s = 24, ...p}) => <svg className="g" width={s} height={s} viewBox="14 14 72 72" aria-hidden="true" {...p}>
+  <path strokeWidth="10" d="M39.5 25.5V41a10.5 10.8 0 0 0 21 0V25.5M50 52V74.5"/><path strokeWidth="5.8" d="M28.2 27a16 16 0 0 0 0 23M71.8 27a16 16 0 0 1 0 23"/></svg>;
+const entre = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+const suave = (v) => v < .5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2;
+
+function useMedida(ref) {
+  const [m, setM] = useState({w: 1280, h: 800});
+  useEffect(() => { const o = new ResizeObserver(([e]) => setM({w: e.contentRect.width, h: e.contentRect.height})); o.observe(ref.current); return () => o.disconnect(); }, []);
+  return m;
+}
+function usePasso(ref) {
+  const {scrollYProgress} = useScroll({target: ref, offset: ['start start', 'end end']});
+  return useSpring(scrollYProgress, {stiffness: 140, damping: 28, restDelta: .0005});
+}
+const Entra = ({children, d = 0, ...p}) => <motion.div initial={{opacity: 0, y: 28}} whileInView={{opacity: 1, y: 0}} viewport={{once: true, margin: '0px 0px -12% 0px'}} transition={{duration: .7, delay: d, ease: [.2, .7, .2, 1]}} {...p}>{children}</motion.div>;
+
+/* 1. Os pedacos espalhados juntam-se num so registo */
+const PEDACOS = [
+  {a: 'studio', t: 'Credits', onde: 'In a chat', em: 'The artist and everyone credited', pc: [-.72, -.6], tel: [-.46, -.76], r: -7},
+  {a: 'labels', t: 'Contract', onde: 'In an inbox', em: 'Signed by the artist and the label', pc: [.7, -.64], tel: [.44, -.62], r: 6},
+  {a: 'labels', t: 'Release', onde: 'In a spreadsheet', em: 'A title, a label and a date', pc: [-.8, .04], tel: [-.4, -.47], r: 4},
+  {a: 'manager', t: 'Booking', onde: 'In a phone call', em: 'Accepted for the artist', pc: [.8, .0], tel: [.42, .5], r: -5},
+  {a: 'studio', t: 'Playlist', onde: 'On a USB stick', em: 'Day X, N plays', pc: [-.62, .68], tel: [-.44, .64], r: 7},
+  {a: 'music', t: 'Sales', onde: 'In a store report', em: 'Copy 42, with its owner', pc: [.62, .66], tel: [.38, .79], r: -6},
+];
+function Pedaco({i, d, p, m, tel, g}) {
+  const k = useTransform(p, v => suave(entre(v, .2 + i * .045, .45 + i * .045)));
+  const [sx, sy] = tel ? d.tel : d.pc, ex = -g.larg / 2 + g.ped / 2 + (tel ? 8 : 10), ey = g.topo + g.cab + g.lin * (i + .5) - m.h / 2;
+  const x = useTransform(k, v => sx * m.w / 2 * (1 - v) + ex * v), y = useTransform(k, v => sy * m.h / 2 * (1 - v) + ey * v);
+  const rotate = useTransform(k, v => d.r * (1 - v)), solto = useTransform(k, v => 1 - v);
+  const fundo = useTransform(k, [.55, 1], ['rgba(255,255,255,1)', 'rgba(255,255,255,0)']), texto = useTransform(k, [.6, .95], ['#141414', '#ffffff']);
+  const cor = useTransform(k, [.5, 1], ['#9A9A9A', COR[d.a]]), sombra = useTransform(k, v => `0 ${10 * (1 - v)}px ${30 * (1 - v)}px rgba(0,0,0,${.12 * (1 - v)})`);
+  const onde = useTransform(k, [.2, .5], [1, 0]), desce = useTransform(k, [.4, .8], [0, 10]), det = useTransform(k, [.9, 1], [0, 1]);
+  return <>
+    <motion.div className="ped" style={{x, y, rotate, width: g.ped, height: 58}}>
+      <motion.div className="ped-in" style={{background: fundo, color: texto, boxShadow: sombra, '--k': solto, animationDelay: `${-i * 1.3}s`}}>
+        <motion.span style={{color: cor, display: 'flex'}}><Garfo s={30}/></motion.span>
+        <motion.span className="ped-t" style={{y: desce}}><b>{d.t}</b><motion.i style={{opacity: onde}}>{d.onde}</motion.i></motion.span>
+      </motion.div>
+    </motion.div>
+    <motion.p className="det" style={{opacity: det, left: `calc(50% - ${g.larg / 2 - g.ped - 6}px)`, top: g.topo + g.cab + g.lin * i, height: g.lin, width: g.larg - g.ped - 22}}>{d.em}</motion.p>
+  </>;
+}
+function Abertura() {
+  const ref = useRef(), palco = useRef(), m = useMedida(palco), p = usePasso(ref), tel = m.w < 760;
+  const larg = Math.min(600, m.w - 32), lin = m.h < 740 ? 54 : 62, cab = tel ? 76 : 88, alt = cab + lin * 6 + 14;
+  const g = {larg, lin, cab, ped: tel ? 158 : 200, topo: Math.max(tel ? 170 : 176, (m.h - alt) / 2 + 56)};
+  const o1 = useTransform(p, [.06, .2], [1, 0]), y1 = useTransform(p, [.06, .2], [0, -40]), on = useTransform(p, v => v > .2 ? 'none' : 'auto');
+  const oc = useTransform(p, [.19, .27], [0, 1]), sc = useTransform(p, [.2, .42], [.92, 1]), o2 = useTransform(p, [.62, .74], [0, 1]), y2 = useTransform(p, [.62, .74], [24, 0]);
+  return <section ref={ref} className="alto" style={{height: '340vh'}}><div className="palco" ref={palco}>
+    <motion.div className="heroi" style={{opacity: o1, y: y1, pointerEvents: on}}>
+      <motion.h1 initial={{opacity: 0, y: 24}} animate={{opacity: 1, y: 0}} transition={{duration: .9, ease: [.2, .7, .2, 1]}}>Every track has a story. Nobody has all of it.</motion.h1>
+      <motion.p className="lede" initial={{opacity: 0}} animate={{opacity: 1}} transition={{delay: .5, duration: .8}}>Fork brings it together.</motion.p>
+    </motion.div>
+    <motion.div className="cartao" style={{opacity: oc, scale: sc, width: larg, height: alt, top: g.topo, marginLeft: -larg / 2}}>
+      <div className="cab" style={{height: cab}}><b>Track Y</b><span>Fork Core</span></div>
+      {PEDACOS.map((_, i) => <hr key={i} style={{top: cab + lin * i}}/>)}
+    </motion.div>
+    {PEDACOS.map((d, i) => <Pedaco key={d.t} {...{i, d, p, m, tel, g}}/>)}
+    <motion.h2 className="sobre" style={{opacity: o2, y: y2, bottom: `calc(100% - ${g.topo - 26}px)`}}>Now it is one record.</motion.h2>
+  </div></section>;
+}
+
+/* 2. O problema, com fonte */
+const ORDEM = Array.from({length: 100}, (_, i) => (i * 37 + 11) % 100);
+const SITIOS = ['Clubs.', 'Festivals.', 'Concerts.', 'Public events.', 'Private events.'];
+const Troca = ({k, children}) => <AnimatePresence mode="wait"><motion.div key={k} initial={{opacity: 0, y: 18}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -12}} transition={{duration: .28}}>{children}</motion.div></AnimatePresence>;
+function Problema() {
+  const ref = useRef(), p = usePasso(ref), [e, setE] = useState({l: 0, b: 0, n: 100});
+  useMotionValueEvent(p, 'change', v => { const l = Math.round(5 * entre(v, .02, .15)), b = v > .76 ? 2 : v > .33 ? 1 : 0, n = Math.round(100 - 64 * suave(entre(v, .38, .6))); setE(o => o.l === l && o.b === b && o.n === n ? o : {l, b, n}); });
+  return <section ref={ref} className="alto preto" style={{height: '540vh'}}><div className="palco prob">
+    <div className="cem" aria-hidden="true">{ORDEM.map((o, i) => <span key={i} className={(o < e.n) === (e.b < 2) ? '' : 'fora'}><Garfo s="100%"/></span>)}</div>
+    <div className="dito"><Troca k={e.b}>{e.b === 0 ? <>
+      <h2 className="sitios">{SITIOS.flatMap((t, i) => [<span key={t} className={e.l > i ? 'on' : ''}>{t}</span>, ' '])}</h2>
+      <p className="num medio">€3.6B</p>
+      <p className="sub">collected worldwide in 2025 for music played live and in public places.</p>
+      <p className="fonte">Source: <a href="https://www.musicweek.com/publishing/read/cisac-music-collections-up-12-in-2025-to-eur14-billion/095400">CISAC, via Music Week</a></p>
+    </> : e.b === 2 ? <>
+      <p className="num medio">$120M</p>
+      <h2>missed by dance music producers in a single year.</h2>
+      <p className="sub">That is one genre, counting live performances only. Fork is built to record what was played, so the money can find who made it.</p>
+      <p className="fonte">Estimate for 2016. Source: <a href="https://www.billboard.com/pro/apple-music-clearing-dj-sets-twitch-track/">Association for Electronic Music, via Billboard</a></p>
+    </> : <>
+      <motion.p className="num" initial={false} animate={{opacity: e.n < 100 ? 1 : 0}}>{e.n}%</motion.p>
+      <Troca k={e.n === 36}><h2>{e.n === 36 ? 'reaches the right creators in UK clubs.' : 'How much reaches the right creators?'}</h2></Troca>
+      <p className="sub">Audited in the UK, where only 5% of DJ sets are reported. The rest is mostly estimated.</p>
+      <p className="fonte">Source: Fair Play audit, 2025, via <a href="https://mixmag.net/read/36-percent-uk-club-royalties-reach-correct-creators-new-report-news">Mixmag</a> and <a href="https://ra.co/news/83994">Resident Advisor</a></p>
+    </>}</Troca></div>
+  </div></section>;
+}
+
+/* 3. O que esta separado, junto */
+const PARES = [
+  ['studio', 'Credits agreed in a chat', 'Each person confirms their own credit, inside the project', 'Built'],
+  ['labels', 'The same release typed into every form', 'Written once in Studio, ready in Labels', 'Next'],
+  ['events', 'A set nobody wrote down', 'One playlist, and every track gets its plays', 'Next'],
+  ['music', 'A stream the fan never owns', 'A copy to keep or sell on, with a share for the artist', 'In testing'],
+];
+const Pares = () => <section className="wrap sec"><Entra><h2>What was apart, together.</h2></Entra>
+  <div className="pares">{PARES.map(([a, antes, depois, e]) => {
+    const v = {viewport: {once: true, margin: '0px 0px -22% 0px'}}, t = {type: 'spring', stiffness: 90, damping: 17};
+    return <div className="par" key={a}>
+      <motion.div className="antes" initial={{x: '-9%', opacity: 0, rotate: -1.5}} whileInView={{x: 0, opacity: 1, rotate: 0}} {...v} transition={t}><p>{antes}</p></motion.div>
+      <motion.span className="no" style={{background: COR[a]}} initial={{scale: 0}} whileInView={{scale: 1}} {...v} transition={{type: 'spring', stiffness: 260, damping: 15, delay: .45}}><Garfo s={34}/></motion.span>
+      <motion.div className="depois" initial={{x: '9%', opacity: 0, rotate: 1.5}} whileInView={{x: 0, opacity: 1, rotate: 0}} {...v} transition={t}><p>{depois}</p><small>{e}</small></motion.div>
+    </div>; })}</div></section>;
+
+/* A entrada da Labels: uma decisao, o resto anda sozinho (packages/labels-flow) */
+const PASSOS = [['A demo arrives', 'Through the label\'s own form'], ['The reply goes out', 'The artist knows it got there'], ['The A&R listens', 'Yes or no'], ['Details come in', 'The artist fills them in once'], ['The contract goes out', 'Already filled in'], ['It comes back signed', 'Filed with the track']];
+function Entrada() {
+  const ref = useRef(), p = usePasso(ref), [n, setN] = useState(0);
+  useMotionValueEvent(p, 'change', v => setN(Math.round(6 * entre(v, .06, .84))));
+  const fio = useTransform(p, v => entre(v, .06, .84));
+  return <section ref={ref} className="alto" style={{height: '300vh'}}><div className="palco entrada">
+    <p className="eti">Fork Labels<small>In testing</small></p><h2>The A&R picks the music. The rest is automatic.</h2>
+    <p className="sub">Every demo gets its reply. The chosen ones go all the way to a signed contract.</p>
+    <div className="linha"><span className="trilho"/><motion.span className="trilho cheia" style={{'--f': fio}}/>
+      <ol>{PASSOS.map(([t, o], i) => { const on = n > i, eu = i === 2; return <li key={t} className={(on ? 'on' : '') + (eu ? ' eu' : '')}>
+        <motion.span className="bola" initial={false} animate={{scale: on ? 1 : .62}} transition={{type: 'spring', stiffness: 320, damping: 16}}>{eu ? <b>A&R</b> : <Garfo s={36}/>}</motion.span><div><h3>{t}</h3><p>{o}</p></div></li>; })}</ol></div>
+  </div></section>;
+}
+
+/* 4. O Core: dez ligacoes passam a cinco */
+const NOS = [['studio', 'Studio', 'Producers'], ['labels', 'Labels', 'Record labels'], ['music', 'Music', 'Listeners'], ['events', 'Events', 'Organizers'], ['manager', 'Manager', 'Managers']]
+  .map(([a, n, q], i) => { const t = -Math.PI / 2 + i * 2 * Math.PI / 5; return {a, n, q, x: 300 + 222 * Math.cos(t), y: 308 + 222 * Math.sin(t)}; });
+const C = {x: 300, y: 308};
+const FIOS = NOS.flatMap((A, i) => NOS.slice(i + 1).map((B, j) => ({A, B, s: ((i * 3 + j * 5) % 2 ? 1 : -1) * (26 + (i * 7 + j * 11) % 30)})));
+function Fio({f: {A, B, s}, q}) {
+  const d = useTransform(q, v => {
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, L = Math.hypot(B.x - A.x, B.y - A.y), nx = -(B.y - A.y) / L * s, ny = (B.x - A.x) / L * s, l = (a, b) => a + (b - a) * v;
+    return `M${A.x} ${A.y}Q${l((A.x + mx) / 2 + nx, (A.x + C.x) / 2)} ${l((A.y + my) / 2 + ny, (A.y + C.y) / 2)} ${l(mx, C.x)} ${l(my, C.y)}Q${l((B.x + mx) / 2 - nx, (B.x + C.x) / 2)} ${l((B.y + my) / 2 - ny, (B.y + C.y) / 2)} ${B.x} ${B.y}`;
+  });
+  return <motion.path d={d} className="fio"/>;
+}
+function Nucleo() {
+  const ref = useRef(), p = usePasso(ref), q = useTransform(p, v => suave(entre(v, .22, .62))), [junto, setJ] = useState(false);
+  useMotionValueEvent(q, 'change', v => setJ(v > .93));
+  const esc = useTransform(q, [.45, 1], [0, 1]);
+  return <section ref={ref} id="core" className="alto" style={{height: '300vh'}}><div className="palco nucleo">
+    <div className="fala"><p className="eti">Fork Core<small>Next</small></p><AnimatePresence mode="wait"><motion.div key={junto} initial={{opacity: 0, y: 18}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -14}} transition={{duration: .3}}>
+      {junto ? <><h2>One Core. Five connections.</h2><p className="sub">Each app says what it knows, once. Core keeps it with the track, and the others already have it.</p></>
+        : <><h2>Five apps. Ten connections.</h2><p className="sub">If every app has to talk to every other, each new link is one more place to lose something.</p></>}
+    </motion.div></AnimatePresence></div>
+    <svg className="rede" viewBox="0 0 600 600" role="img" aria-label="Studio, Labels, Music, Events and Manager connect through Fork Core">
+      {FIOS.map((f, i) => <Fio key={i} f={f} q={q}/>)}
+      {NOS.map((n, i) => <motion.path key={n.a} d={`M${n.x} ${n.y}L${C.x} ${C.y}`} stroke={COR[n.a]} strokeWidth="4" fill="none" initial={false} animate={{pathLength: junto ? 1 : 0, opacity: junto ? 1 : 0}} transition={{duration: .5, delay: junto ? i * .07 : 0}}/>)}
+      {junto && NOS.map((n, i) => <motion.circle key={n.a} r="7" fill={COR[n.a]} initial={{cx: n.x, cy: n.y, opacity: 0}} animate={{cx: [n.x, C.x], cy: [n.y, C.y], opacity: [0, 1, 1, 0]}} transition={{duration: 1.5, delay: .5 + i * .32, repeat: Infinity, repeatDelay: .5, ease: 'easeInOut'}}/>)}
+      <motion.g style={{scale: esc, transformOrigin: '300px 308px'}}><rect x="240" y="248" width="120" height="120" rx="28" fill="#141414"/><g transform="translate(256 264)" color="#fff"><Garfo s={88}/></g></motion.g>
+      {NOS.map(n => <g key={n.a} transform={`translate(${n.x} ${n.y})`}><rect x="-66" y="-62" width="132" height="124" rx="24" fill="#fff" className="no-caixa"/><g transform="translate(-26 -56)" color={COR[n.a]}><Garfo s={52}/></g><text y="20" className="no-n">{n.n}</text><text y="44" className="no-q">{n.q}</text></g>)}
+    </svg></div></section>;
+}
+
+/* 5. Uma noite, vinte faixas */
+const SEM = [3, 7, 9, 14, 18];
+const FONTES = [['events', 'The event', 'Club, festival or private, with its license'], ['manager', 'The act', 'Accepted, with its receipt'], ['studio', 'The playlist', 'Signed by the artist']];
+function Noite() {
+  const ref = useRef(), p = usePasso(ref), [e, setE] = useState({s: 0, n: 0, c: 0});
+  useMotionValueEvent(p, 'change', v => { const s = Math.round(3 * entre(v, .02, .16)), n = Math.round(20 * entre(v, .2, .66)), c = Math.round(5 * entre(v, .78, .94)); setE(o => o.s === s && o.n === n && o.c === c ? o : {s, n, c}); });
+  const fase = e.c ? 3 : e.n === 20 ? 2 : e.n ? 1 : 0;
+  const F = ['The apps already know it happened.', 'The artist sends one playlist. Every track gets its plays.', '5 tracks are not on Fork yet. Their plays wait for them.', 'The author proves it is theirs. The history is already there.'];
+  return <section ref={ref} className="alto" style={{height: '420vh'}}><div className="palco noite">
+    <div className="fala"><h2>One set, 20 tracks.</h2>
+      <div className="fontes">{FONTES.map(([a, t, o], i) => <motion.div key={a} initial={false} animate={{opacity: e.s > i ? 1 : .28, x: e.s > i ? 0 : -10}}><span style={{color: e.s > i ? COR[a] : '#9A9A9A'}}><Garfo s={34}/></span><p><b>{t}</b><i>{o}</i></p></motion.div>)}</div>
+      <div className="frase"><AnimatePresence mode="wait"><motion.p key={fase} initial={{opacity: 0, y: 12}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -10}} transition={{duration: .25}}>{F[fase]}</motion.p></AnimatePresence></div></div>
+    <div className="vinte">{Array.from({length: 20}, (_, i) => { const k = SEM.indexOf(i), meu = k < 0 || k < e.c, on = i < e.n;
+      return <div key={i} className={'cx' + (on && !meu ? ' sem' : '')}><AnimatePresence>{on && <motion.div key={meu ? 'm' : 's'} className={meu ? 'cheio' : 'vazio'} initial={{scale: .2, opacity: 0}} animate={{scale: 1, opacity: 1}} exit={{opacity: 0}} transition={{type: 'spring', stiffness: 300, damping: 20}}><Garfo s="62%"/><small>+1</small></motion.div>}</AnimatePresence></div>; })}</div>
+  </div></section>;
+}
+
+/* 6. Porque investir */
+function Conta({ate, casas = 0, antes = '', depois = ''}) {
+  const ref = useRef(), vis = useInView(ref, {once: true, margin: '0px 0px -15% 0px'}), [v, setV] = useState(0);
+  useEffect(() => { if (vis) { const a = animate(0, ate, {duration: 1.4, ease: [.2, .7, .2, 1], onUpdate: setV}); return () => a.stop(); } }, [vis]);
+  return <span ref={ref}>{antes}{v.toFixed(casas)}{depois}</span>;
+}
+const Investir = () => <section className="wrap sec"><Entra><h2>Why invest in Fork</h2></Entra>
+  <div className="razoes">
+    <Entra className="rz esc"><p className="num"><Conta ate={15.1} casas={1} antes="$" depois="B"/></p><h3>The market we start in</h3><p>Electronic music in 2025, up 7% in a year. <a href="https://www.beatportal.com/articles/1386171-ims-business-report-2026-global-electronic-music-industry-now-worth-15.1-billion">IMS Business Report 2026</a></p></Entra>
+    <Entra className="rz" d={.08}><p className="num"><Conta ate={10} depois="%"/></p><h3>Fork earns when artists do</h3><p>Our share of each sale and resale. Paid plans start at €2.99 a month.</p></Entra>
+    <Entra className="rz"><p className="num">€0</p><h3>To publish a track</h3><p>Files live on people's own computers. Fork has no file servers to pay for.</p></Entra>
+    <Entra className="rz" d={.08}><p className="num"><Conta ate={5}/><em> in 1</em></p><h3>Built once, used five times</h3><p>Five apps share one code base, one account and one network.</p></Entra>
+  </div></section>;
+
+const Onde = () => <section className="wrap sec"><Entra><h2>Where we are</h2></Entra>
+  <ol className="onde">{[['Today', 'Fork Studio is in public beta, on Mac and Windows.'], ['In testing', 'Labels, Manager, Events and Music.'], ['Next', 'Fork Core in all five, starting with one real event.']].map(([t, o], i) => <li key={t}>
+    <motion.span className="barra" initial={{scaleX: 0}} whileInView={{scaleX: 1}} viewport={{once: true, margin: '0px 0px -15% 0px'}} transition={{duration: .7, delay: i * .45, ease: 'easeInOut'}} style={{opacity: [1, .5, .2][i]}}/><Entra d={i * .3}><h3>{t}</h3><p>{o}</p></Entra></li>)}</ol></section>;
+
+const Fim = () => <section className="preto fim"><div className="ondas" aria-hidden="true">{[0, 1, 2].map(i => <span key={i} style={{animationDelay: `${i * 1.1}s`}}/>)}<Garfo s={120}/></div>
+  <Entra><h2>Help us put it together.</h2><a className="bt claro" href={MAIL}>Talk to us</a><p className="fonte">hello@forkgate.io</p></Entra></section>;
+
+// /core e #core levam direto ao Core (a seccao so existe depois de o React desenhar)
+const App = () => { useEffect(() => { if (location.hash === '#core') document.getElementById('core').scrollIntoView(); }, []); return <MotionConfig reducedMotion="user">
+  <header><a className="logo" href="../" aria-label="Fork home"><Garfo s={28}/>Fork</a><a className="bt" href={MAIL}>Talk to us</a></header>
+  <main><Abertura/><Problema/><Pares/><Entrada/><Nucleo/><Noite/><Investir/><Onde/><Fim/></main></MotionConfig>; };
+createRoot(document.getElementById('app')).render(<App/>);
