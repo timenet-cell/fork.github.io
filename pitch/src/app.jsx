@@ -176,24 +176,24 @@ function Noite() {
 
 /* A pen fecha o circulo: o leitor ja grava o que tocou, a Fork le a lista e o DJ tem as ferramentas de graca */
 const VOLTA = [
-  ['studio', 'The DJ plays', 'USB stick in', 300, 92, 'The player saves the set to the USB stick. It already does this today.'],
-  ['studio', 'Plugs it in', 'Back home', 508, 300, 'Fork reads the last playlist, once the DJ has said yes. Nothing to fill in.'],
-  ['events', 'Plays arrive', 'Track by track', 300, 508, 'Every author sees where the track was played, and when.'],
-  ['music', 'Authors join', 'With their music', 92, 300, 'They come to claim their plays and bring their tracks. DJs get more to play.'],
+  ['studio', 'Make it', 'In Fork Studio', 300, 92, 'The track is done, and it is already in your DJ library.'],
+  ['studio', 'Put it on a stick', 'Same app', 502, 300, 'Make the playlist and export it. No moving files from app to app.'],
+  ['events', 'Play it', 'Any venue', 300, 508, 'The player saves your set to the stick. It already does this today.'],
+  ['music', 'Plays come back', 'To every author', 98, 300, 'Plug the stick in again and, with your yes, each track gets its plays.'],
 ];
 function Volta() {
   const ref = useRef(), p = usePasso(ref), [f, setF] = useState(0), arco = useTransform(p, [.04, .86], [0, 1]);
   useMotionValueEvent(p, 'change', v => setF(Math.min(3, Math.floor(4 * entre(v, .02, .9)))));
   return <section ref={ref} className="alto" style={{height: '340vh'}}><div className="palco nucleo volta">
-    <div className="fala"><p className="eti">Fork Studio for DJs<small>Next</small></p><h2>The set writes itself down.</h2>
-      <p className="sub">Library, cues, playlists and USB export, free for every DJ. In return, each set feeds the record.</p>
+    <div className="fala"><p className="eti">Fork Studio for DJs<small>Next</small></p><h2>From the studio to the set, in one app.</h2>
+      <p className="sub">Free for DJs, in return for the playlist.</p>
       <div className="frase"><AnimatePresence mode="wait"><motion.p key={f} initial={{opacity: 0, y: 12}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, y: -10}} transition={{duration: .25}}>{VOLTA[f][5]}</motion.p></AnimatePresence></div>
       <p className="fonte">Play history on the stick: <a href="https://www.manualsdir.com/manuals/26153/pioneer-cdj-2000.html?page=19">CDJ-2000 manual</a></p></div>
-    <svg className="rede" viewBox="0 0 600 600" role="img" aria-label="A circle: the DJ plays, plugs the stick in, plays arrive, authors join, and the DJ has more to play">
+    <svg className="rede" viewBox="0 0 600 600" role="img" aria-label="A circle: make the track, put it on a stick, play it, and the plays come back to every author">
       <circle cx="300" cy="300" r="208" fill="none" stroke="#DADADA" strokeWidth="4"/>
       <motion.circle cx="300" cy="300" r="208" fill="none" stroke="#141414" strokeWidth="6" strokeLinecap="round" style={{pathLength: arco, rotate: -90, transformOrigin: '300px 300px'}}/>
       <g transform="translate(240 240)"><rect width="120" height="120" rx="28" fill="#141414"/><g transform="translate(16 16)" color="#fff"><Garfo s={88}/></g></g>
-      {VOLTA.map(([a, t, o, x, y], i) => <motion.g key={t} initial={false} animate={{opacity: f >= i ? 1 : .45}}><g transform={`translate(${x} ${y})`}><rect x="-84" y="-46" width="168" height="92" rx="24" fill={f === i ? COR[a] : '#fff'} className="no-caixa"/><text y="-3" className="no-n" style={{fill: f === i ? (a === 'music' ? '#141414' : '#fff') : '#141414'}}>{t}</text><text y="23" className="no-q" style={{fill: f === i ? (a === 'music' ? '#141414' : '#fff') : '#5C5C5C'}}>{o}</text></g></motion.g>)}
+      {VOLTA.map(([a, t, o, x, y], i) => <motion.g key={t} initial={false} animate={{opacity: f >= i ? 1 : .45}}><g transform={`translate(${x} ${y})`}><rect x="-94" y="-46" width="188" height="92" rx="24" fill={f === i ? COR[a] : '#fff'} className="no-caixa"/><text y="-3" className="no-n" style={{fill: f === i ? (a === 'music' ? '#141414' : '#fff') : '#141414'}}>{t}</text><text y="23" className="no-q" style={{fill: f === i ? (a === 'music' ? '#141414' : '#fff') : '#5C5C5C'}}>{o}</text></g></motion.g>)}
     </svg></div></section>;
 }
 
@@ -205,7 +205,7 @@ function Conta({ate, casas = 0, antes = '', depois = ''}) {
 }
 /* O custo de servir musica: por ouvinte e por ano, sem direitos. Contas: 447/3/159 = 0,94; 0,00325 x 12 = 0,04 */
 const BARRAS = [['Spotify', '$0.94', 1, '#BDBDBD', 'Cloud servers, per listener, per year'], ['Fork', '$0.04', .0426, COR.music, 'Accounts, per listener, per year. Estimate']];
-const Custo = () => <section className="wrap sec"><Entra><h2>Streaming without the server bill.</h2>
+const Custo = () => <section className="wrap sec"><Entra><h2>Everything in one place. No music servers.</h2>
     <p className="sub">Spotify was founded in 2006 and streamed 211 billion hours in 2025 from rented servers. Fork starts in 2026, for the fast internet homes have today: the music is built to come from other listeners' computers.</p></Entra>
   <div className="custo">{BARRAS.map(([n, v, w, c, t], i) => <div key={n}>
     <h3>{n}</h3><div className="fita"><motion.span style={{background: c, width: w * 78 + '%'}} initial={{scaleX: 0}} whileInView={{scaleX: 1}} viewport={{once: true, margin: '0px 0px -15% 0px'}} transition={{duration: 1.3, delay: i * .5, ease: [.2, .7, .2, 1]}}/><b>{v}</b></div><p>{t}</p></div>)}</div>
@@ -220,6 +220,12 @@ const Investir = () => <section className="wrap sec"><Entra><h2>Why invest in Fo
     <Entra className="rz"><p className="num">€0</p><h3>To publish a track</h3><p>Files live on people's own computers. Fork has no file servers to pay for.</p></Entra>
     <Entra className="rz" d={.08}><p className="num"><Conta ate={5}/><em> in 1</em></p><h3>Built once, used five times</h3><p>Five apps share one code base, one account and one network.</p></Entra>
   </div></section>;
+
+/* A entrada invertida: independentes primeiro */
+const Inverso = () => <section className="wrap sec"><Entra><h2>We start with the independents.</h2><p className="sub">They own their music, so they can say yes today.</p></Entra>
+  <div className="razoes um"><Entra className="rz esc"><p className="num"><Conta ate={14.3} casas={1} antes="$" depois="B"/></p><h3>Music owned by independent labels and artists</h3><p>46.7% of the recorded music market in 2023, says <a href="https://www.hypebot.com/independent-music-market-share/">MIDiA Research</a>.</p></Entra></div>
+  <ol className="onde">{[['First', 'DJs, artists and independent labels.'], ['Then', 'Their listeners. Each copy is built to be signed to its buyer.'], ['Later', 'The majors, when they want to come.']].map(([t, o], i) => <li key={t}>
+    <motion.span className="barra" initial={{scaleX: 0}} whileInView={{scaleX: 1}} viewport={{once: true, margin: '0px 0px -15% 0px'}} transition={{duration: .7, delay: i * .45, ease: 'easeInOut'}} style={{opacity: [1, .5, .2][i]}}/><Entra d={i * .3}><h3>{t}</h3><p>{o}</p></Entra></li>)}</ol></section>;
 
 const Onde = () => <section className="wrap sec"><Entra><h2>Where we are</h2></Entra>
   <ol className="onde">{[['Today', 'Fork Studio is in public beta, on Mac and Windows.'], ['In testing', 'Labels, Manager, Events and Music.'], ['Next', 'Fork Core in all five, starting with one real event.']].map(([t, o], i) => <li key={t}>
@@ -253,5 +259,5 @@ const Fim = () => <section className="preto fim"><div className="ondas" aria-hid
 // /core e #core levam direto ao Core (a seccao so existe depois de o React desenhar)
 const App = () => { useEffect(() => { if (location.hash === '#core') document.getElementById('core').scrollIntoView(); }, []); return <MotionConfig reducedMotion="user">
   <header><a className="logo" href="../" aria-label="Fork home"><Garfo s={28}/>Fork</a><a className="bt" href={MAIL}>Talk to us</a></header>
-  <main><Abertura/><Problema/><Pares/><Entrada/><Nucleo/><Noite/><Volta/><Custo/><Investir/><Onde/><Apps/><Fim/></main></MotionConfig>; };
+  <main><Abertura/><Problema/><Pares/><Entrada/><Nucleo/><Noite/><Volta/><Custo/><Inverso/><Investir/><Onde/><Apps/><Fim/></main></MotionConfig>; };
 createRoot(document.getElementById('app')).render(<App/>);
